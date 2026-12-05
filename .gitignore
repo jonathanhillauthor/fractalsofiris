@@ -42,8 +42,3 @@ next-env.d.ts
 
 .vercel
 .env*
-
-# temporary work orders and screenshots (keep only the README and template)
-/docs/instructions/*
-!/docs/instructions/README.md
-!/docs/instructions/_TEMPLATE.md
