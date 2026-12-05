@@ -35,6 +35,26 @@ Set in `.env.local` (git-ignored) and in Vercel (Production + Preview):
 - Polls that fans can respond to.
 - Later: fan posts, and an AI-voice audiobook.
 
+## How we work: `docs/`
+
+### Work orders: `docs/instructions/`
+
+Temporary work orders and reference material. Everything in this folder is git-ignored except `README.md` and `_TEMPLATE.md`.
+
+- Each work order is `docs/instructions/YYYY-MM-DD-short-name.md` (copied from `_TEMPLATE.md`). Its screenshots and mockups go in a subfolder with the same name.
+- When the author points you to a work order, **read it and everything it references before starting.**
+- When done, **show the "Done when" checklist with each item checked off** (explain any that aren't).
+- **Only after the author confirms:** delete the work order and its subfolder, and record any architectural decision it produced in `docs/models/`.
+
+### Decision records: `docs/models/`
+
+**"Models" here means architectural decision records, not database or data models.**
+
+- One numbered file per decision: `docs/models/NNNN-short-name.md` with Status (`Accepted` / `Superseded by NNNN`), Date, Context, Decision, Alternatives considered, Consequences.
+- **Never rewrite an accepted decision.** To change course, write a new record and change only the old one's Status to `Superseded by NNNN`.
+- Keep the index in `docs/models/README.md` up to date.
+- Check the existing records before proposing changes that touch their areas.
+
 ## Temporary
 
 - `app/supabase-test/` is a connection check page. Delete it once real Supabase features exist.
