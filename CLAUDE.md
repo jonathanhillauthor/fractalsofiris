@@ -12,7 +12,11 @@ Author website for Jonathan Hill. The owner is new to web development: explain w
 - **Supabase** for auth, database (Postgres) and storage.
   - `lib/supabase/client.ts`: `createClient()` for Client Components (browser).
   - `lib/supabase/server.ts`: `await createClient()` for Server Components, Server Actions and Route Handlers (uses cookies from `next/headers`).
-  - Not yet added: a `proxy.ts` that refreshes the auth session on each request. Add it (per Supabase's @supabase/ssr Next.js guide) when building login.
+  - `proxy.ts` + `lib/supabase/proxy.ts`: refresh the auth session on every request and send signed-out visitors away from protected paths (`PROTECTED_PATHS`).
+  - Use `supabase.auth.getClaims()` (not `getSession()`) to check who is signed in; `lib/profile.ts` → `getCurrentUser()`.
+  - Email links land on `/auth/confirm` (sign-up, magic link) or `/auth/reset` (password reset); both accept `token_hash`+`type` and `code`.
+  - **Database changes go through Supabase CLI migrations** in `supabase/migrations` (CLI v3, pinned in devDependencies; run as `npx supabase ...`). Run `npx supabase skill display` and `npx supabase skill display migrations` before using it; v3 differs from older docs. Create files with `supabase migration new`, dry-run `db push` first, and get the author's approval before any change to the hosted project. No Docker locally, so there is no local Supabase stack.
+  - **Never `supabase config push`** without checking `supabase config diff` first: `supabase/config.jsonc` declares many settings, and pushing local defaults could turn off email confirmation or MFA on the hosted project. Auth URLs and email templates are set in the Supabase dashboard.
 - **Material 3** design language for the UI.
 - **Hosting:** Vercel, connected to GitHub repo `jonathanhillauthor/fractalsofiris`. Every push to `main` auto-deploys to production.
 - **Dev environment:** Windows, PowerShell.
@@ -67,6 +71,3 @@ If `..\docs` isn't accessible in a session, say so and ask the author to relaunc
 - Keep the index in `..\docs\models\README.md` up to date.
 - Check the existing records before proposing changes that touch their areas.
 
-## Temporary
-
-- `app/supabase-test/` is a connection check page. Delete it once real Supabase features exist.
