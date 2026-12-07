@@ -30,3 +30,14 @@ Times are local (Mountain Time).
 - `@material/material-color-utilities` 0.4.0 has a broken internal import that fails outside a bundler; pinned to 0.3.0 instead.
 
 **Skipped:** nothing.
+
+## Stage 2: Shell and account pages (13:20–13:50)
+
+**Done**
+- New header: logo placeholder (`components/site/logo.tsx`, with instructions for swapping in a real image), "Fractals of Iris", nav links Home / Story Library / Subscribe, and on the right Join free (signed out) or Subscribe (signed in), the theme toggle, and Sign in or the avatar menu (Account, Admin for the author, Sign out). The session is read on the server, so the header is right on first load.
+- Phones: the nav moves into a slide-in drawer (menu button at the top left). A "Skip to content" link for keyboard users.
+- Footer: copyright line only.
+- `/login`, `/signup`, `/forgot-password`, `/update-password` and `/account` moved onto the new components. Their logic (the Server Actions in `app/auth/actions.ts` and `app/account/actions.ts`) is unchanged.
+- Added `scripts/screenshot.mjs` (uses the installed Chrome through `playwright-core`) to check pages at 360px and desktop in both themes.
+
+**Not tested:** the signed-in header (avatar menu) and `/account` while signed in, because there's no test account I can use unattended (signing one up would change the hosted database and send email). The code paths are the same as before; only the styling changed.

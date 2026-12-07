@@ -1,0 +1,35 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { isActivePath } from "@/components/ui/nav-drawer";
+import { cn } from "@/lib/cn";
+import { NAV_LINKS } from "./nav-links";
+
+// Wide-screen navigation links in the top bar (the drawer replaces it on phones).
+export function MainNav() {
+  const pathname = usePathname();
+  return (
+    <nav aria-label="Main">
+      <ul className="flex items-center gap-1">
+        {NAV_LINKS.map((link) => {
+          const active = isActivePath(pathname, link.href);
+          return (
+            <li key={link.href}>
+              <Link
+                href={link.href}
+                aria-current={active ? "page" : undefined}
+                className={cn(
+                  "state-layer inline-flex h-10 items-center rounded-full px-4 type-label-large",
+                  active ? "bg-secondary-container text-on-secondary-container" : "text-on-surface-variant",
+                )}
+              >
+                {link.label}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+  );
+}

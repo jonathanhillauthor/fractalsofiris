@@ -5,9 +5,12 @@ export function Avatar({
   src,
   name,
   size = 32,
+  alt = "",
   className,
 }: {
   src?: string | null;
+  /** Leave empty when a name is shown next to the picture. */
+  alt?: string;
   name?: string | null;
   size?: 24 | 32 | 40 | 80;
   className?: string;
@@ -17,7 +20,7 @@ export function Avatar({
     return (
       // Plain <img>: avatars are small, and this avoids image-optimisation limits.
       // eslint-disable-next-line @next/next/no-img-element
-      <img src={src} alt="" className={cn("shrink-0 rounded-full object-cover", sizeClass, className)} />
+      <img src={src} alt={alt} className={cn("shrink-0 rounded-full object-cover", sizeClass, className)} />
     );
   }
   const initial = (name?.trim()[0] ?? "?").toUpperCase();

@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Literata, Roboto } from "next/font/google";
-import { SiteHeader } from "@/components/site-header";
+import { SiteFooter } from "@/components/site/site-footer";
+import { SiteHeader } from "@/components/site/site-header";
 import { SnackbarProvider } from "@/components/ui/snackbar";
 import { buildScheme, buildThemeCss } from "@/lib/theme/scheme";
 import { themeInitScript } from "@/lib/theme/theme-script";
@@ -53,7 +54,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="flex min-h-full flex-col">
         <SnackbarProvider>
           <SiteHeader />
-          {children}
+          <main id="main" tabIndex={-1} className="flex flex-1 flex-col focus:outline-none">
+            {children}
+          </main>
+          <SiteFooter />
         </SnackbarProvider>
       </body>
     </html>

@@ -1,6 +1,8 @@
-import Link from "next/link";
 import { Suspense } from "react";
 import { AuthForm } from "@/components/auth-form";
+import { Notice, Page } from "@/components/site/page";
+import { TextLink } from "@/components/site/text-link";
+import { Card } from "@/components/ui/card";
 import { sendMagicLink, signInWithPassword } from "@/app/auth/actions";
 
 export const metadata = { title: "Sign in" };
@@ -11,52 +13,54 @@ async function LinkError({ searchParams }: { searchParams: PageProps<"/login">["
   const { error } = await searchParams;
   if (typeof error !== "string") return null;
   return (
-    <p role="alert" className="mb-6 rounded bg-red-50 p-3 text-sm text-red-700">
+    <Notice tone="error" role="alert" className="mb-6">
       {error}
-    </p>
+    </Notice>
   );
 }
 
 export default function LoginPage({ searchParams }: PageProps<"/login">) {
   return (
-    <main className="mx-auto w-full max-w-sm p-8">
-      <h1 className="mb-6 text-2xl font-bold">Sign in</h1>
+    <Page title="Sign in" width="sm">
       <Suspense fallback={null}>
         <LinkError searchParams={searchParams} />
       </Suspense>
 
-      <AuthForm
-        action={signInWithPassword}
-        submitLabel="Sign in"
-        pendingLabel="Signing in…"
-        fields={[
-          { name: "email", label: "Email", type: "email", autoComplete: "email" },
-          { name: "password", label: "Password", type: "password", autoComplete: "current-password" },
-        ]}
-      />
-      <p className="mt-3 text-sm">
-        <Link href="/forgot-password" className="underline">
-          Forgot your password?
-        </Link>
+      <Card className="flex flex-col gap-4 p-6">
+        <AuthForm
+          action={signInWithPassword}
+          idPrefix="password"
+          submitLabel="Sign in"
+          pendingLabel="Signing in…"
+          fields={[
+            { name: "email", label: "Email", type: "email", autoComplete: "email" },
+            { name: "password", label: "Password", type: "password", autoComplete: "current-password" },
+          ]}
+        />
+        <p className="type-body-medium">
+          <TextLink href="/forgot-password">Forgot your password?</TextLink>
+        </p>
+      </Card>
+
+      <Card className="mt-6 flex flex-col gap-4 p-6">
+        <div>
+          <h2 className="type-title-large">Or get a sign-in link by email</h2>
+          <p className="mt-1 type-body-medium text-on-surface-variant">
+            No password needed. We&apos;ll email you a link.
+          </p>
+        </div>
+        <AuthForm
+          action={sendMagicLink}
+          idPrefix="magic"
+          submitLabel="Email me a link"
+          pendingLabel="Sending…"
+          fields={[{ name: "email", label: "Email", type: "email", autoComplete: "email" }]}
+        />
+      </Card>
+
+      <p className="mt-8 type-body-medium text-on-surface-variant">
+        New here? <TextLink href="/signup">Create a free account</TextLink>
       </p>
-
-      <hr className="my-8 border-zinc-200" />
-
-      <h2 className="mb-2 text-lg font-semibold">Or get a sign-in link by email</h2>
-      <p className="mb-4 text-sm text-zinc-600">No password needed. We&apos;ll email you a link.</p>
-      <AuthForm
-        action={sendMagicLink}
-        submitLabel="Email me a link"
-        pendingLabel="Sending…"
-        fields={[{ name: "email", label: "Email", type: "email", autoComplete: "email" }]}
-      />
-
-      <p className="mt-8 text-sm">
-        New here?{" "}
-        <Link href="/signup" className="underline">
-          Create an account
-        </Link>
-      </p>
-    </main>
+    </Page>
   );
 }
