@@ -100,3 +100,16 @@ Times are local (Mountain Time).
 - Decision [0015](../models/0015-home-page.md).
 
 **Checked:** the home page at 360px and desktop with no data (sections hide cleanly); excerpt frames with sample data on `/dev/preview`.
+
+## Stage 7: Subscribe and feedback (16:55–17:30)
+
+**Done**
+- `/subscribe`: tier cards built from `content/subscription-tiers.ts`. Free (Join free → /signup; signed-in fans see "You're subscribed" and a link to their notification settings) and Paid ("Coming soon").
+- "What would you like to see in the paid version?" opens a dialog: message, optional email for visitors (signed-in fans are attached automatically), hidden honeypot field. Typed text is kept if sending fails.
+- `/admin/feedback`: newest first, new ones highlighted, mark read / unread, archive (archived ones folded away), delete with confirmation. Unread count already on the dashboard.
+- Tests: 4 new tests for the form's checks (honeypot, empty message, bad email, signed-in fan). Database tests from Stage 3 already cover who may send and read feedback. 61 tests pass.
+- Decision [0016](../models/0016-subscribe-and-feedback.md).
+
+**Checked:** /subscribe at 360px and desktop in both themes; opened the dialog in Chrome, sent a message (shows the friendly error, because the hosted database doesn't have the new tables yet), Escape closes it. Fixed: the long button overflowed a 360px screen; a failed send cleared the message.
+
+**Not tested:** a successful send and the admin inbox with real messages (need the SQL run and an admin account).
