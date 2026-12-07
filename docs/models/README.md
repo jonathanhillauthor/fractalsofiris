@@ -43,3 +43,4 @@ Files are numbered in order: `NNNN-short-name.md` (e.g. `0009-payment-provider.m
 | 0015 | [Home page: content file, excerpts, latest story](0015-home-page.md) | Accepted |
 | 0016 | [Subscribe page tiers and feedback](0016-subscribe-and-feedback.md) | Accepted |
 | 0017 | [Polls](0017-polls.md) | Accepted |
+| 0018 | [Notifications and email](0018-notifications-and-email.md) | Accepted |

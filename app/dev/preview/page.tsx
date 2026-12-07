@@ -11,6 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { FeaturedExcerpts } from "@/components/home/featured-excerpts";
 import { StoryEditor } from "@/components/admin/story-editor";
 import { PollCard } from "@/components/polls/poll-card";
+import { NotificationCenter } from "@/components/notifications/notification-center";
 import { buildPollViews } from "@/lib/polls";
 
 const SAMPLE_POLL = buildPollViews(
@@ -63,6 +64,17 @@ export default function PreviewPage() {
           { id: "e2", excerpt: "Nobody lights the lantern on the hill. Somebody does anyway.", story: { slug: "lantern", title: "What the Lantern Saw", world: w5 } },
         ]}
       />
+      <div className="mt-6 flex items-center gap-2" data-testid="bell-sample">
+        Bell sample:
+        <NotificationCenter
+          unreadCount={0}
+          items={[
+            { id: "n1", kind: "story", title: "New story: The First Door", body: "A painted-shut door, a warm hallway, and a house that is larger on the inside.", link: "/stories/the-first-door", createdAt: "2026-12-07T15:00:00Z", unread: false },
+            { id: "n2", kind: "poll", title: "New poll: Which world should the next story visit?", body: "Have your say: vote in the new poll.", link: "/polls", createdAt: "2026-12-06T09:30:00Z", unread: false },
+            { id: "n3", kind: "announcement", title: "The library is open", body: "", link: null, createdAt: "2026-12-01T12:00:00Z", unread: false },
+          ]}
+        />
+      </div>
       <div className="mt-10 grid gap-6 md:grid-cols-3">
         <PollCard poll={SAMPLE_POLL} signedIn={false} />
         <PollCard poll={SAMPLE_POLL} signedIn />

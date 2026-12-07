@@ -127,3 +127,21 @@ Times are local (Mountain Time).
 **Checked:** poll cards (visitor, can vote, voted and closed) with sample data on /dev/preview at 360px and desktop in both themes, with no sideways scrolling; /polls in its "not set up yet" state; /admin/polls is 404 when signed out.
 
 **Not tested:** voting and the admin poll screens against a real database (need the SQL run and an admin account).
+
+## Stage 9: Notifications (18:15–19:20)
+
+**Done**
+- Popup "What's new" on page load for signed-in people with unread notifications (only ones sent after they joined); closing it or following a link marks them seen. Bell in the header with a red unread count and the latest 20.
+- `lib/email`: Resend batch API via `fetch`, 100 per batch, one recipient per email, idempotency key. Without `RESEND_API_KEY`: skipped, logged on the server and in `email_log`, site carries on.
+- `lib/notify.ts`: notification row + emails + email log, used by story publishing, poll opening and announcements.
+- Emails: plain HTML + text version, personal unsubscribe link, `List-Unsubscribe` one-click headers.
+- `/unsubscribe?token=…` (asks for one click) and `POST /api/unsubscribe` (mail apps' one-click button).
+- `/account`: new "Notifications" section, "Email me about new stories and polls" (on by default). The existing profile form is unchanged.
+- `/admin/notifications`: "email isn't set up" notice, announcement form (title, message, optional link, email tick box), sent list with each email log entry, remove.
+- Resend's free plan checked on its pricing page: 3,000 emails/month, 100/day, batch sending included; before a domain is verified, only the account owner's own address can receive.
+- Tests: 5 email tests (no key → skipped, batches of 100, partial failure, escaping and unsubscribe link) and a database check for marking seen twice. 71 tests pass.
+- Decision [0018](../models/0018-notifications-and-email.md).
+
+**Checked:** the bell list with sample data in both themes at 360px and desktop; /unsubscribe with and without a token; the one-click endpoint answers 404 for an unknown token; /account still redirects signed-out visitors; /admin/notifications is 404 when signed out.
+
+**Not tested:** the popup with real unread notifications, and any real email (no database tables and no Resend key in this run).

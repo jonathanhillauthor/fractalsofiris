@@ -242,6 +242,9 @@ describe("row-level security", () => {
       expect(await as(db, fan, "select id from public.notifications")).toHaveLength(1);
 
       await as(db, fan, "insert into public.notification_reads (notification_id, user_id) values ($1, $2)", [n[0].id, fan.id]);
+      // Marking it seen again (what the website does) is quietly ignored.
+      await as(db, fan, "insert into public.notification_reads (notification_id, user_id) values ($1, $2) on conflict (notification_id, user_id) do nothing", [n[0].id, fan.id]);
+      expect(await as(db, fan, "select * from public.notification_reads")).toHaveLength(1);
       await fails(as(db, fan, "insert into public.notification_reads (notification_id, user_id) values ($1, $2)", [n[0].id, otherFan.id]));
       expect(await as(db, otherFan, "select * from public.notification_reads")).toEqual([]);
     });

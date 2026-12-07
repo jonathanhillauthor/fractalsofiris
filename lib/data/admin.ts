@@ -29,3 +29,15 @@ export async function getStoryForEdit(id: string) {
   check(bodyError, "the story text");
   return story ? { story, content: body?.content ?? "" } : null;
 }
+
+/** Recent notifications with what happened to their emails, newest first. */
+export async function getSentNotifications() {
+  const supabase = await createClient();
+  const [{ data: notifications, error }, { data: log, error: logError }] = await Promise.all([
+    supabase.from("notifications").select("*").order("created_at", { ascending: false }).limit(50),
+    supabase.from("email_log").select("*").order("created_at", { ascending: false }).limit(200),
+  ]);
+  check(error, "the notifications");
+  check(logError, "the email log");
+  return (notifications ?? []).map((n) => ({ ...n, emails: (log ?? []).filter((l) => l.notification_id === n.id) }));
+}

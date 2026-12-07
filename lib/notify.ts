@@ -1,6 +1,9 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { siteUrl } from "@/lib/config";
 import type { Database, NotificationKind } from "@/lib/database.types";
+import { sendEmails, type OutgoingEmail } from "@/lib/email";
+import { notificationEmail } from "@/lib/email/templates";
 
 export type NewNotification = {
   kind: NotificationKind;
@@ -12,23 +15,79 @@ export type NewNotification = {
   email?: boolean;
 };
 
+export function unsubscribeUrls(token: string) {
+  const base = siteUrl();
+  return {
+    // The page people open from the email (it asks them to confirm).
+    page: `${base}/unsubscribe?token=${token}`,
+    // Mail apps' own "Unsubscribe" button posts here (one click, RFC 8058).
+    oneClick: `${base}/api/unsubscribe?token=${token}`,
+  };
+}
+
 /**
  * Tells every account about something new: a notification row (the popup and
- * the bell read it). Must be called with the admin's database client.
- * Returns a short message for the admin.
+ * the bell read it) and, if asked, an email to everyone who hasn't turned
+ * emails off. Every email attempt is written to email_log. Must be called with
+ * the admin's database client. Returns a short message for the admin.
  */
 export async function notifySubscribers(supabase: SupabaseClient<Database>, n: NewNotification) {
+  const title = n.title.trim().slice(0, 200);
+  const body = (n.body ?? "").trim().slice(0, 1000);
+  const link = n.link ?? null;
+
   const { data, error } = await supabase
     .from("notifications")
-    .insert({
-      kind: n.kind,
-      title: n.title.slice(0, 200),
-      body: (n.body ?? "").slice(0, 1000),
-      link: n.link ?? null,
-      email_requested: !!n.email,
-    })
+    .insert({ kind: n.kind, title, body, link, email_requested: !!n.email })
     .select("id")
     .single();
   if (error) return { ok: false, message: `The notification couldn't be saved: ${error.message}` };
-  return { ok: true, id: data.id, message: "Subscribers were notified on the site." };
+
+  // The admin wrote it, so it shouldn't pop up for them.
+  const { data: claims } = await supabase.auth.getClaims();
+  if (claims?.claims) {
+    await supabase
+      .from("notification_reads")
+      .upsert({ notification_id: data.id, user_id: claims.claims.sub }, { onConflict: "notification_id,user_id", ignoreDuplicates: true });
+  }
+
+  if (!n.email) return { ok: true, id: data.id, message: "Subscribers will see it on the site." };
+
+  const { data: recipients, error: recipientsError } = await supabase.rpc("get_email_recipients");
+  if (recipientsError) {
+    await supabase.from("email_log").insert({ notification_id: data.id, subject: title, status: "failed", recipients: 0, sent: 0, error: recipientsError.message });
+    return { ok: true, id: data.id, message: "Subscribers will see it on the site, but the email list couldn't be loaded (see the email log)." };
+  }
+
+  const url = link ? `${siteUrl()}${link}` : null;
+  const emails: OutgoingEmail[] = (recipients ?? []).map((r) => {
+    const unsubscribe = unsubscribeUrls(r.unsubscribe_token);
+    return {
+      to: r.email,
+      ...notificationEmail({ title, body, url, unsubscribeUrl: unsubscribe.page, siteUrl: siteUrl() }),
+      headers: {
+        "List-Unsubscribe": `<${unsubscribe.oneClick}>`,
+        "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+      },
+    };
+  });
+
+  const result = await sendEmails(emails, `notification-${data.id}`);
+  await supabase.from("email_log").insert({
+    notification_id: data.id,
+    subject: title,
+    status: result.status,
+    recipients: emails.length,
+    sent: result.sent,
+    error: result.error ?? null,
+  });
+
+  const site = "Subscribers will see it on the site";
+  const message = {
+    skipped: `${site}. Emails weren't sent because email isn't set up yet (RESEND_API_KEY).`,
+    sent: `${site}, and ${result.sent} email${result.sent === 1 ? " was" : "s were"} sent.`,
+    partial: `${site}. ${result.sent} of ${emails.length} emails were sent; see the email log on Notifications.`,
+    failed: `${site}, but the emails failed; see the email log on Notifications.`,
+  }[result.status];
+  return { ok: true, id: data.id, message };
 }

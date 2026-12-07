@@ -6,13 +6,14 @@ import { LinkButton, Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { getCurrentUser } from "@/lib/profile";
 import { AvatarUpload } from "./avatar-upload";
+import { NotificationSettings } from "./notification-settings";
 import { ProfileForm } from "./profile-form";
 
 export const metadata = { title: "Your account" };
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+function Section({ title, id, children }: { title: string; id?: string; children: React.ReactNode }) {
   return (
-    <Card className="flex flex-col gap-4 p-6">
+    <Card id={id} className="flex scroll-mt-24 flex-col gap-4 p-6">
       <h2 className="type-title-large">{title}</h2>
       {children}
     </Card>
@@ -45,6 +46,10 @@ async function AccountDetails() {
 
       <Section title="Profile">
         <ProfileForm profile={user.profile} />
+      </Section>
+
+      <Section title="Notifications" id="notifications">
+        <NotificationSettings emailNotifications={user.profile.email_notifications} />
       </Section>
 
       <Section title="Security">
