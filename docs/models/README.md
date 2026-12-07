@@ -40,3 +40,4 @@ Files are numbered in order: `NNNN-short-name.md` (e.g. `0009-payment-provider.m
 | 0012 | [Story text in the database (story_bodies), not in storage files](0012-story-text-in-database.md) | Accepted |
 | 0013 | [Testing migrations and RLS with PGlite instead of a local Supabase](0013-testing-database-with-pglite.md) | Accepted |
 | 0014 | [Admin area and story editing: guard, import, editor, sanitising](0014-admin-and-story-editing.md) | Accepted |
+| 0015 | [Home page: content file, excerpts, latest story](0015-home-page.md) | Accepted |

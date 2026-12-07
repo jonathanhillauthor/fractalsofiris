@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Checkbox, Select, TextField } from "@/components/ui/text-field";
 import { Badge } from "@/components/ui/badge";
+import { FeaturedExcerpts } from "@/components/home/featured-excerpts";
 import { StoryEditor } from "@/components/admin/story-editor";
 
 // DEVELOPMENT ONLY: shows the site's components with made-up data, so the
@@ -43,6 +44,13 @@ export default function PreviewPage() {
   const w5 = WORLDS[4];
   return (
     <Page title="Component preview (development only)" width="lg">
+      <FeaturedExcerpts
+        excerpts={[
+          { id: "e1", excerpt: "She put her palm flat against it. It was warm, and somewhere on the other side, something breathed.", story: { slug: "the-first-door", title: "The First Door", world: w1 } },
+          { id: "e2", excerpt: "Nobody lights the lantern on the hill. Somebody does anyway.", story: { slug: "lantern", title: "What the Lantern Saw", world: w5 } },
+        ]}
+      />
+      <div className="mt-10" />
       <WorldBar worlds={WORLDS} currentSlug="world-1" />
       <div className="grid gap-6 md:grid-cols-2">
         <StoryCard

@@ -91,3 +91,12 @@ Times are local (Mountain Time).
 **Problems fixed:** the Tiptap editor uses a random number while rendering, which Next.js flags during prerendering; it now loads in the browser only.
 
 **Not tested end to end:** the admin pages while signed in as the admin (no admin session available unattended, and the hosted database lacks the tables). The editor was checked on `/dev/preview`; the actions' database rules are covered by the database tests.
+
+## Stage 6: Home (16:30–16:55)
+
+**Done**
+- `/`: "Fractals of Iris", a placeholder tagline, Browse the library / Join free buttons; featured excerpts (one shows large, several in a grid, none hides the section); "What we do" (placeholder, in `content/home.ts`); latest published story as a card (locked styling if needed); a closing "Join free" card for visitors. A slot for the newest open poll (Stage 8).
+- `/admin/excerpts`: add (pick a published story, paste the passage), edit, reorder, show/hide, delete.
+- Decision [0015](../models/0015-home-page.md).
+
+**Checked:** the home page at 360px and desktop with no data (sections hide cleanly); excerpt frames with sample data on `/dev/preview`.
