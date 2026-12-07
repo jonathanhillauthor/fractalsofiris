@@ -38,6 +38,8 @@ export function sanitizeStoryHtml(html: string) {
   });
 
   return clean
+    // Plain HTML5 style for empty tags: <br>, <hr>.
+    .replace(/<(br|hr) \/>/g, "<$1>")
     // A paragraph that only contains a scene-break marker becomes <hr>.
     .replace(/<p>([^<]*)<\/p>/g, (match, text: string) =>
       SCENE_BREAK.test(text.replace(/&nbsp;/g, " ")) ? "<hr>" : match,
@@ -51,7 +53,9 @@ export function sanitizeStoryHtml(html: string) {
 
 /** Plain text from story HTML (for excerpts and emails). */
 export function storyHtmlToText(html: string) {
-  return sanitizeHtml(html, { allowedTags: [], allowedAttributes: {} })
+  // Space between blocks, so "<h2>One</h2><p>Two" reads "One Two".
+  const spaced = html.replace(/<\/(p|h2|h3|blockquote)>|<br\s*\/?>|<hr\s*\/?>/gi, "$& ");
+  return sanitizeHtml(spaced, { allowedTags: [], allowedAttributes: {} })
     .replace(/&nbsp;/g, " ")
     .replace(/\s+/g, " ")
     .trim();

@@ -72,3 +72,22 @@ Times are local (Mountain Time).
 **Problems fixed:** the header's navigation needed `<Suspense>` on dynamic pages (build error); the story page wrongly showed "not found" instead of "not set up yet" before the database is ready.
 
 **Not tested with real data:** the hosted database doesn't have the new tables yet (I may not change it), so the library pages were checked with sample data on `/dev/preview` and in their "not set up yet" state. The access rules behind them are covered by the database tests.
+
+## Stage 5: Admin, part 1 (15:20–16:30)
+
+**Done**
+- Admin guard in three places plus the database: `proxy.ts` (404 unless the author), the admin layout (server check), and every admin Server Action. Checked: `/admin`, `/admin/stories` and `/admin/stories/new` return "Page not found" to a signed-out visitor.
+- `/admin` dashboard with counts (accounts, published stories, drafts, unread feedback, open polls) and section tabs.
+- `/admin/worlds`: name, web address, colour (picker plus hex field), symbol (dropdown), description for each world.
+- `/admin/storylines`: add to a world, rename, reorder (up/down), remove. Removing asks for confirmation and says how many stories will be deleted.
+- `/admin/stories`: all stories by storyline with status, access level and length; reorder within a storyline.
+- `/admin/stories/new`: choose the storyline, title and summary, then paste the text, import a .docx or .pdf, or add it later.
+- `/admin/stories/[id]`: edit title, summary, storyline and web address; Tiptap editor (paragraphs, headings, bold, italic, quote, scene break, undo/redo), import from a file inside the editor (asks before replacing), live word and page count. Publish panel: choose Everyone / Free account, tick "Notify subscribers"; once published: change access or unpublish. Delete with confirmation.
+- `/admin/stories/[id]/preview`: exactly the reader view.
+- Decision [0014](../models/0014-admin-and-story-editing.md).
+
+**Tests:** 57 passing, including sanitising (scripts, event handlers, links, images and Word clutter removed; scene breaks detected) and imports, with a real .docx (headings, bold, italic kept; image dropped) and a real PDF generated in the test (paragraphs rebuilt).
+
+**Problems fixed:** the Tiptap editor uses a random number while rendering, which Next.js flags during prerendering; it now loads in the browser only.
+
+**Not tested end to end:** the admin pages while signed in as the admin (no admin session available unattended, and the hosted database lacks the tables). The editor was checked on `/dev/preview`; the actions' database rules are covered by the database tests.

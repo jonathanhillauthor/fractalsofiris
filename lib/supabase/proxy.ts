@@ -52,6 +52,25 @@ export async function updateSession(request: NextRequest) {
     return redirect;
   }
 
+  // The admin area answers "page not found" to everyone but the admin, so it
+  // doesn't even reveal that it exists. (Also checked in app/admin/layout.tsx,
+  // in every admin Server Action, and by the database's row-level security.)
+  const isAdminPath = path === "/admin" || path.startsWith("/admin/");
+  if (isAdminPath) {
+    let isAdmin = false;
+    if (user) {
+      const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.sub).maybeSingle();
+      isAdmin = profile?.role === "author";
+    }
+    if (!isAdmin) {
+      const url = request.nextUrl.clone();
+      url.pathname = "/_admin-not-found";
+      const notFound = NextResponse.rewrite(url, { status: 404 });
+      supabaseResponse.cookies.getAll().forEach((cookie) => notFound.cookies.set(cookie));
+      return notFound;
+    }
+  }
+
   // Must return supabaseResponse as-is so the browser and server stay in sync.
   return supabaseResponse;
 }

@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Checkbox, Select, TextField } from "@/components/ui/text-field";
 import { Badge } from "@/components/ui/badge";
+import { StoryEditor } from "@/components/admin/story-editor";
 
 // DEVELOPMENT ONLY: shows the site's components with made-up data, so the
 // look can be checked without a database. Returns 404 on the live site.
@@ -88,6 +89,9 @@ export default function PreviewPage() {
         </Select>
         <Checkbox name="demo-check" label="Notify subscribers" defaultChecked />
       </Card>
+      <div className="mt-10">
+        <StoryEditor name="content" initialHtml={SAMPLE_TEXT} />
+      </div>
       <div className="mt-10">
         <StoryReader
           story={{
