@@ -1,6 +1,6 @@
 # 0005. Story files in a private Supabase bucket
 
-- **Status:** Accepted
+- **Status:** Superseded by 0012 (story text)
 - **Date:** 2026-12-05
 
 ## Context

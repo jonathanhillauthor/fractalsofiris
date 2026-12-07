@@ -30,9 +30,12 @@ Files are numbered in order: `NNNN-short-name.md` (e.g. `0009-payment-provider.m
 | 0002 | [Supabase for auth, Postgres database, and file storage](0002-supabase-backend.md) | Accepted |
 | 0003 | [Vercel hosting with GitHub auto-deploys](0003-vercel-hosting.md) | Accepted |
 | 0004 | [Material 3 as the design system](0004-material-3-design-system.md) | Accepted |
-| 0005 | [Story files in a private Supabase bucket](0005-private-story-storage.md) | Accepted |
+| 0005 | [Story files in a private Supabase bucket](0005-private-story-storage.md) | Superseded by 0012 (story text) |
 | 0006 | [Membership plans, libraries, and access levels are data](0006-configurable-access-as-data.md) | Accepted |
 | 0007 | [No separate Node server](0007-no-separate-node-server.md) | Accepted |
 | 0008 | [Project docs live outside the repo in C:\Users\batjo\dev\docs](0008-docs-outside-repo.md) | Superseded by 0010 |
 | 0009 | [Material 3 built as Tailwind plus M3 tokens, with our own components](0009-material-3-with-tailwind-tokens.md) | Accepted |
 | 0010 | [Project docs live inside the repo in docs/](0010-docs-inside-repo.md) | Accepted |
+| 0011 | [Whole-site data model: worlds, storylines, stories, access levels](0011-whole-site-data-model.md) | Accepted |
+| 0012 | [Story text in the database (story_bodies), not in storage files](0012-story-text-in-database.md) | Accepted |
+| 0013 | [Testing migrations and RLS with PGlite instead of a local Supabase](0013-testing-database-with-pglite.md) | Accepted |
