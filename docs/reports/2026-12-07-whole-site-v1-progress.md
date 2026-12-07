@@ -15,3 +15,18 @@ Times are local (Mountain Time).
 - No Docker on this computer, so a local Supabase can't run. Database migrations will be tested another way (see Stage 3).
 
 **Skipped:** nothing.
+
+## Stage 1: Theme and components (12:50–13:20)
+
+**Done**
+- Decision [0009](../models/0009-material-3-with-tailwind-tokens.md): Material 3 as Tailwind plus M3 tokens.
+- Colours generated from the three source colours in `lib/theme/source-colors.ts` (one file to change them). Light and dark schemes, all M3 colour roles as CSS variables mapped into Tailwind. Tailwind's own colour palette is switched off so components can't hard-code colours.
+- Light/dark: follows the system by default, toggle remembers the choice, inline script prevents a flash of the wrong theme.
+- Fonts: Literata (reading serif) and Roboto (interface). M3 type scale, corner shapes, elevation shadows and hover/focus "state layers".
+- Components in `components/ui/`: buttons (filled, tonal, outlined, text, elevated, danger, icon), text field, select, checkbox, card, dialog, top app bar, navigation drawer, snackbar, avatar, menu, badge, theme toggle.
+- Tests for the colour scheme (every role present; white text on primary passes WCAG AAA contrast).
+
+**Problems / workarounds**
+- `@material/material-color-utilities` 0.4.0 has a broken internal import that fails outside a bundler; pinned to 0.3.0 instead.
+
+**Skipped:** nothing.

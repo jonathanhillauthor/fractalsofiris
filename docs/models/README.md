@@ -34,4 +34,5 @@ Files are numbered in order: `NNNN-short-name.md` (e.g. `0009-payment-provider.m
 | 0006 | [Membership plans, libraries, and access levels are data](0006-configurable-access-as-data.md) | Accepted |
 | 0007 | [No separate Node server](0007-no-separate-node-server.md) | Accepted |
 | 0008 | [Project docs live outside the repo in C:\Users\batjo\dev\docs](0008-docs-outside-repo.md) | Superseded by 0010 |
+| 0009 | [Material 3 built as Tailwind plus M3 tokens, with our own components](0009-material-3-with-tailwind-tokens.md) | Accepted |
 | 0010 | [Project docs live inside the repo in docs/](0010-docs-inside-repo.md) | Accepted |
