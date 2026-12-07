@@ -18,7 +18,14 @@ export async function generateMetadata({ params }: PageProps<"/stories/[slug]">)
 async function Story({ params }: { params: PageProps<"/stories/[slug]">["params"] }) {
   const { slug } = await params;
   // null here means the database tables don't exist yet.
-  if (!(await loadOrNull(getLibrary))) return <SetupNeeded />;
+  if (!(await loadOrNull(getLibrary))) {
+    return (
+      <>
+        <h1 className="mb-6 type-headline-large">Story</h1>
+        <SetupNeeded />
+      </>
+    );
+  }
   const found = await getStoryBySlug(slug);
   if (!found) notFound();
 

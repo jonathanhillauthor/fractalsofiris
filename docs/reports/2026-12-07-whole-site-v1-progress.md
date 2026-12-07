@@ -145,3 +145,15 @@ Times are local (Mountain Time).
 **Checked:** the bell list with sample data in both themes at 360px and desktop; /unsubscribe with and without a token; the one-click endpoint answers 404 for an unknown token; /account still redirects signed-out visitors; /admin/notifications is 404 when signed out.
 
 **Not tested:** the popup with real unread notifications, and any real email (no database tables and no Resend key in this run).
+
+## Stage 10: Polish (19:20–20:00)
+
+**Done**
+- Lighthouse accessibility (production build): **100** on `/`, `/login`, `/signup`, `/subscribe`, `/polls`, `/library`, and 100 on `/dev/preview` with sample data. axe-core in dark mode at 360px and 1280px: no problems on `/`, `/login`, `/subscribe` and `/dev/preview`.
+- Every public page at 360px and 1280px in both themes: no sideways scrolling; each page has one main heading. Fixed: a story page before setup had no heading.
+- Keyboard: skip link first, then logo, nav, theme, account buttons in order; the phone menu opens with Enter, focus moves into it, Escape closes it and returns focus. Fixed: screen readers read the placeholder logo as "Logo Fractals of Iris"; the logo is now decorative.
+- Hard-coded colours: none in components (only world colours from the database and the email template, on purpose).
+- Empty states: no excerpts / no open poll / no latest story → the home section hides; no polls / no feedback / no notifications → a friendly panel; database not set up → "This part of the site isn't set up yet". Loading: skeletons inside each Suspense boundary. Errors: `app/error.tsx` and `app/not-found.tsx`.
+- Kept `/dev/preview` (404 in production). Lighthouse added as a dev-only package. Decision [0019](../models/0019-quality-checks-and-dev-preview.md).
+
+**Not tested:** empty and filled states with real data (no database tables in this run).
