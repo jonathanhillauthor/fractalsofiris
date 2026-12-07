@@ -24,7 +24,9 @@ describe("migrations", () => {
   });
 
   it("the combined file is up to date with the migrations", () => {
-    expect(readFileSync("supabase/whole-site-v1-all.sql", "utf8")).toBe(combinedSql());
+    // Ignore Windows/Unix line-ending differences from Git checkouts.
+    const lf = (s: string) => s.replace(/\r\n/g, "\n");
+    expect(lf(readFileSync("supabase/whole-site-v1-all.sql", "utf8"))).toBe(lf(combinedSql()));
   });
 
   it("the combined file applies (twice) on a work-order-1 database with existing users", async () => {

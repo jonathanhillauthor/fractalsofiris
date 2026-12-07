@@ -57,3 +57,18 @@ Times are local (Mountain Time).
 **Tests:** 40 passing. The migrations were **tested in real PostgreSQL (PGlite) with stand-ins for Supabase**, not on a local Supabase (no Docker). 23 database tests act as a visitor, a fan and the admin: locked story text is never returned, drafts are hidden, one vote per poll, feedback private, only the admin sends notifications or lists email addresses, the combined file applies twice on a work-order-1 database.
 
 **Not done:** nothing applied to the hosted Supabase project (as instructed).
+
+## Stage 4: Library and reader (14:30–15:20)
+
+**Done**
+- `/library`: the world bar (all 12 worlds with colour and symbol; worlds without published stories dimmed, not clickable, marked "Coming soon"), then the storylines. **While exactly one storyline has published stories, `/library` shows that storyline's story list directly** (no extra click). A friendly empty state when nothing is published yet.
+- `/library/[world]`: the world's storylines ("Coming soon" if none are published). `/library/[world]/[storyline]`: its stories in order. Storylines only appear to readers once they have a published story; the admin sees everything (marked "Not visible to readers yet").
+- `components/world/WorldFrame.tsx`: the reusable frame: double line in the world's colour, diamond corner ornaments, the world's symbol in a round badge set into the top edge. The colour is automatically adjusted so the lines stay visible on light and dark backgrounds.
+- Story cards: title, summary, "about N pages". Locked stories are greyed out with a lock, "Sign in with a free account to read this story.", and Sign in / Join free links.
+- `/stories/[slug]` reader: world-framed header (title, summary, page count), the text in Literata at about 65 characters per line, previous/next links within the storyline, and a slim reading-progress bar. Locked stories show the title, summary and the sign-in message; **their text is never requested** (and the database wouldn't return it anyway).
+- Story text is cleaned with `sanitize-html` when shown (and, from Stage 5, when saved).
+- A development-only page, `/dev/preview`, shows the components with sample data (it's a 404 on the live site).
+
+**Problems fixed:** the header's navigation needed `<Suspense>` on dynamic pages (build error); the story page wrongly showed "not found" instead of "not set up yet" before the database is ready.
+
+**Not tested with real data:** the hosted database doesn't have the new tables yet (I may not change it), so the library pages were checked with sample data on `/dev/preview` and in their "not set up yet" state. The access rules behind them are covered by the database tests.

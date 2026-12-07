@@ -33,3 +33,24 @@ export function MainNav() {
     </nav>
   );
 }
+
+// Same links without the "current page" highlight, shown for a moment while
+// the address is read (it isn't known when the page is prebuilt).
+export function MainNavFallback() {
+  return (
+    <nav aria-label="Main">
+      <ul className="flex items-center gap-1">
+        {NAV_LINKS.map((link) => (
+          <li key={link.href}>
+            <Link
+              href={link.href}
+              className="state-layer inline-flex h-10 items-center rounded-full px-4 type-label-large text-on-surface-variant"
+            >
+              {link.label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}

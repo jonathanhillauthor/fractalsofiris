@@ -1,3 +1,4 @@
+import { createElement } from "react";
 import {
   Anchor,
   Bird,
@@ -64,4 +65,9 @@ export function isWorldSymbol(value: string): value is WorldSymbol {
 
 export function symbolIcon(value: string): LucideIcon {
   return isWorldSymbol(value) ? WORLD_SYMBOLS[value].Icon : Sparkles;
+}
+
+/** Renders a world's symbol icon by its key. */
+export function SymbolIcon({ symbol, size = 20 }: { symbol: string; size?: number }) {
+  return createElement(symbolIcon(symbol), { size, "aria-hidden": true });
 }

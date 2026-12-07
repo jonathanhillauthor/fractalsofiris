@@ -1,0 +1,109 @@
+import { notFound } from "next/navigation";
+import { StorylineCard } from "@/components/library/storyline-card";
+import { StoryCard } from "@/components/library/story-card";
+import { WorldBar } from "@/components/library/world-bar";
+import { StoryReader } from "@/components/reader/story-reader";
+import { Page } from "@/components/site/page";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Checkbox, Select, TextField } from "@/components/ui/text-field";
+import { Badge } from "@/components/ui/badge";
+
+// DEVELOPMENT ONLY: shows the site's components with made-up data, so the
+// look can be checked without a database. Returns 404 on the live site.
+const WORLDS = [
+  ["World 1", "#7E57C2", "star"],
+  ["World 2", "#2E9E6B", "leaf"],
+  ["World 3", "#C0504D", "flame"],
+  ["World 4", "#2B7BB9", "waves"],
+  ["World 5", "#D4A017", "sun"],
+  ["World 6", "#5C6BC0", "moon"],
+  ["World 7", "#8D6E63", "mountain"],
+  ["World 8", "#00897B", "gem"],
+  ["World 9", "#AD1457", "feather"],
+  ["World 10", "#6D8B2F", "sprout"],
+  ["World 11", "#E07A2F", "key"],
+  ["World 12", "#546E7A", "eye"],
+].map(([name, color, symbol], i) => ({
+  id: String(i),
+  slug: `world-${i + 1}`,
+  name,
+  color,
+  symbol,
+  hasPublished: i === 0 || i === 4,
+  clickable: i === 0 || i === 4,
+}));
+
+const SAMPLE_TEXT = `<h2>One</h2><p>The door had been painted shut for as long as anyone in the house could remember, which was not, Mara reflected, very long at all. <em>Seven years</em>, perhaps. Long enough for the paint to crack.</p><p>She put her palm flat against it. It was <strong>warm</strong>.</p><hr><p>In the morning the door was open, and the hallway beyond it went on further than the house did.</p>`;
+
+export default function PreviewPage() {
+  if (process.env.NODE_ENV !== "development") notFound();
+  const w1 = WORLDS[0];
+  const w5 = WORLDS[4];
+  return (
+    <Page title="Component preview (development only)" width="lg">
+      <WorldBar worlds={WORLDS} currentSlug="world-1" />
+      <div className="grid gap-6 md:grid-cols-2">
+        <StoryCard
+          slug="the-first-door"
+          title="The First Door"
+          summary="A painted-shut door, a warm hallway, and a house that is larger on the inside."
+          word_count={2900}
+          status="published"
+          canRead
+          world={w1}
+        />
+        <StoryCard
+          slug="locked"
+          title="What the Lantern Saw"
+          summary="Nobody lights the lantern on the hill. Somebody does anyway."
+          word_count={5200}
+          status="published"
+          canRead={false}
+          lockedMessage="Sign in with a free account to read this story."
+          showSignIn
+          world={w5}
+        />
+        <StoryCard slug="draft" title="Untitled draft" summary="" word_count={0} status="draft" canRead world={WORLDS[11]} />
+        <StorylineCard href="#" title="Storyline 1" description="Where it all begins." storyCount={3} world={w1} />
+      </div>
+      <Card className="mt-10 flex flex-col gap-4 p-6">
+        <div className="flex flex-wrap gap-2">
+          <Button>Filled</Button>
+          <Button variant="tonal">Tonal</Button>
+          <Button variant="outlined">Outlined</Button>
+          <Button variant="text">Text</Button>
+          <Button variant="elevated">Elevated</Button>
+          <Button variant="danger">Delete</Button>
+          <Button disabled>Disabled</Button>
+          <span className="relative inline-flex items-center">
+            Bell <Badge count={3} label="3 unread" className="ml-1" />
+          </span>
+        </div>
+        <TextField name="demo" label="Text field" supportingText="Supporting text" />
+        <TextField name="demo-error" label="With an error" error="This field is required" />
+        <Select name="demo-select" label="Select">
+          <option>Everyone</option>
+          <option>Free account</option>
+        </Select>
+        <Checkbox name="demo-check" label="Notify subscribers" defaultChecked />
+      </Card>
+      <div className="mt-10">
+        <StoryReader
+          story={{
+            title: "The First Door",
+            summary: "A painted-shut door, a warm hallway, and a house that is larger on the inside.",
+            word_count: 2900,
+            status: "published",
+            world: w1,
+            storyline: { slug: "storyline-1", title: "Storyline 1" },
+          }}
+          html={SAMPLE_TEXT}
+          signedIn
+          previous={{ slug: "a", title: "Prologue" }}
+          next={{ slug: "b", title: "The Second Door" }}
+        />
+      </div>
+    </Page>
+  );
+}

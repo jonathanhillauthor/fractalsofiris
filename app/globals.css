@@ -80,8 +80,15 @@
   --color-outline-variant: var(--md-sys-color-outline-variant);
   --color-shadow: var(--md-sys-color-shadow);
   --color-scrim: var(--md-sys-color-scrim);
-  /* A story world's own colour, set per element with style={{"--world": hex}}. */
+  /*
+   * A story world's own colour, set per element with style={{"--world": hex}}.
+   * world: the exact colour (fills). world-ink: nudged towards the text colour
+   * so lines, icons and text in it stay visible on light and dark backgrounds.
+   */
   --color-world: var(--world, var(--md-sys-color-primary));
+  --color-world-ink: color-mix(in oklab, var(--world, var(--md-sys-color-primary)) 72%, var(--md-sys-color-on-surface));
+  /* Black or white, whichever reads better on the world colour (lightness test). */
+  --color-on-world: lch(from var(--world, var(--md-sys-color-primary)) calc((62 - l) * infinity) 0 0);
 }
 
 :root {
@@ -252,5 +259,62 @@
       transition-duration: 0.01ms !important;
       animation-duration: 0.01ms !important;
     }
+  }
+}
+
+/*
+ * Story text on the reader page and in previews: comfortable long-form
+ * reading in the serif, about 65 characters per line.
+ */
+@utility story-text {
+  font-family: var(--font-serif);
+  font-size: 1.125rem;
+  line-height: 1.8;
+  color: var(--md-sys-color-on-surface);
+  max-width: 65ch;
+  overflow-wrap: break-word;
+  hyphens: auto;
+  & p {
+    margin-block: 0 1em;
+  }
+  & h2 {
+    font-size: 1.5rem;
+    line-height: 2rem;
+    margin-block: 2em 0.75em;
+  }
+  & h3 {
+    font-size: 1.25rem;
+    line-height: 1.75rem;
+    margin-block: 1.75em 0.5em;
+  }
+  & h2:first-child,
+  & h3:first-child {
+    margin-top: 0;
+  }
+  & strong {
+    font-weight: 700;
+  }
+  & em {
+    font-style: italic;
+  }
+  & blockquote {
+    margin: 0 0 1em;
+    padding-left: 1.25em;
+    border-left: 3px solid var(--md-sys-color-outline-variant);
+    color: var(--md-sys-color-on-surface-variant);
+  }
+  /* Scene break: a centred ornament instead of a line. */
+  & hr {
+    border: 0;
+    margin: 2em 0;
+    text-align: center;
+    color: var(--md-sys-color-outline);
+    overflow: visible;
+    height: auto;
+  }
+  & hr::after {
+    content: "\2042";
+    font-size: 1.25rem;
+    letter-spacing: 0.5em;
   }
 }

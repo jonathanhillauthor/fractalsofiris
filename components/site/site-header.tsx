@@ -4,14 +4,19 @@ import { Suspense } from "react";
 import { signOut } from "@/app/auth/actions";
 import { Avatar } from "@/components/ui/avatar";
 import { LinkButton } from "@/components/ui/button";
-import { Menu, MenuDivider, MenuItem, MenuItemButton } from "@/components/ui/menu";
+import {
+  Menu,
+  MenuDivider,
+  MenuItem,
+  MenuItemButton,
+} from "@/components/ui/menu";
 import { NavDrawer } from "@/components/ui/nav-drawer";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { TopAppBar } from "@/components/ui/top-app-bar";
 import { getCurrentUser } from "@/lib/profile";
 import { avatarUrl } from "@/lib/profile-urls";
 import { Logo } from "./logo";
-import { MainNav } from "./main-nav";
+import { MainNav, MainNavFallback } from "./main-nav";
 import { NAV_LINKS } from "./nav-links";
 import { NotificationsArea } from "./notifications-area";
 
@@ -42,14 +47,20 @@ async function UserActions() {
         label="Account menu"
         trigger={
           <Avatar
-            src={user.profile?.avatar_path ? avatarUrl(user.profile.avatar_path) : null}
+            src={
+              user.profile?.avatar_path
+                ? avatarUrl(user.profile.avatar_path)
+                : null
+            }
             name={name}
             size={32}
           />
         }
         triggerClassName="size-10"
       >
-        <p className="truncate px-3 pb-2 type-body-small text-on-surface-variant">{name}</p>
+        <p className="truncate px-3 pb-2 type-body-small text-on-surface-variant">
+          {name}
+        </p>
         <MenuItem href="/account" icon={<UserRound size={20} />}>
           Account
         </MenuItem>
@@ -96,27 +107,47 @@ export function SiteHeader() {
         leading={
           <>
             <div className="md:hidden">
-              <NavDrawer
-                title="Fractals of Iris"
-                links={[...NAV_LINKS]}
-                footer={
-                  <Suspense fallback={null}>
-                    <DrawerFooter />
-                  </Suspense>
+              {/* The drawer and nav read the current address, so they stream in. */}
+              <Suspense
+                fallback={
+                  <span className="inline-block size-10" aria-hidden="true" />
                 }
-              />
+              >
+                <NavDrawer
+                  title="Fractals of Iris"
+                  links={[...NAV_LINKS]}
+                  footer={
+                    <Suspense fallback={null}>
+                      <DrawerFooter />
+                    </Suspense>
+                  }
+                />
+              </Suspense>
             </div>
-            <Link href="/" className="flex min-w-0 items-center gap-2 rounded-full pr-1">
+            <Link
+              href="/"
+              className="flex min-w-0 items-center gap-2 rounded-full pr-1"
+            >
               <Logo />
-              <span className="truncate font-serif text-[1.0625rem] leading-6 sm:text-[1.375rem] sm:leading-7">Fractals of Iris</span>
+              <span className="truncate font-serif text-[1.0625rem] leading-6 sm:text-[1.375rem] sm:leading-7">
+                Fractals of Iris
+              </span>
             </Link>
           </>
         }
-        nav={<MainNav />}
+        nav={
+          <Suspense fallback={<MainNavFallback />}>
+            <MainNav />
+          </Suspense>
+        }
         actions={
           <>
             <ThemeToggle />
-            <Suspense fallback={<span className="inline-block size-10" aria-hidden="true" />}>
+            <Suspense
+              fallback={
+                <span className="inline-block size-10" aria-hidden="true" />
+              }
+            >
               <UserActions />
             </Suspense>
           </>
