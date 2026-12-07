@@ -208,3 +208,9 @@ Write `docs/reports/2026-12-07-whole-site-v1-report.md` and add a short summary 
    - How to review and merge the branch, and that merging to main will deploy on Vercel.
 4. **Decisions made:** one line each, linking to the decision files.
 5. **Suggested next work order:** what to tackle next.
+
+---
+
+## Result (2026-12-07)
+
+All 11 stages are done on branch `whole-site-v1` (not pushed, merged or deployed; the hosted Supabase project was not changed). Lint, type check, 71 tests and the build pass on the last commit. Before the new pages work, run `supabase/whole-site-v1-all.sql` in the Supabase SQL editor and make yourself admin. The migrations were tested in PGlite, not on a local Supabase. Nothing was tried signed in or with real data, and no real email was sent. Full report with setup steps and a test script: [docs/reports/2026-12-07-whole-site-v1-report.md](../reports/2026-12-07-whole-site-v1-report.md).

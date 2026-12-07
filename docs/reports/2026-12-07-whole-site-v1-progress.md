@@ -157,3 +157,9 @@ Times are local (Mountain Time).
 - Kept `/dev/preview` (404 in production). Lighthouse added as a dev-only package. Decision [0019](../models/0019-quality-checks-and-dev-preview.md).
 
 **Not tested:** empty and filled states with real data (no database tables in this run).
+
+## Stage 11: Final report (20:00–20:20)
+
+**Done:** wrote the [final report](2026-12-07-whole-site-v1-report.md) (what works, what's not tested, setup steps in PowerShell, decisions, next work order) and added a summary with a link at the bottom of the work order.
+
+**Problems during the run (all worked around, none blocking):** colour library 0.4.0 broken (pinned 0.3.0); no Docker (database tested with PGlite); no signed-in session or new tables on the hosted database (checked with sample data and database tests); Tiptap editor needed browser-only loading.
