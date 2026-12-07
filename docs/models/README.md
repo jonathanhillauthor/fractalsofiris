@@ -4,7 +4,7 @@
 
 Each file records one significant decision: what we chose, why, and what it means for the project. They give future work (and future Claude sessions) the reasoning behind the code.
 
-This folder lives outside the code repository, next to `fractalsofiris`.
+This folder lives in the code repository at `docs/models` (see 0010).
 
 ## Format
 
@@ -33,4 +33,5 @@ Files are numbered in order: `NNNN-short-name.md` (e.g. `0009-payment-provider.m
 | 0005 | [Story files in a private Supabase bucket](0005-private-story-storage.md) | Accepted |
 | 0006 | [Membership plans, libraries, and access levels are data](0006-configurable-access-as-data.md) | Accepted |
 | 0007 | [No separate Node server](0007-no-separate-node-server.md) | Accepted |
-| 0008 | [Project docs live outside the repo in C:\Users\batjo\dev\docs](0008-docs-outside-repo.md) | Accepted |
+| 0008 | [Project docs live outside the repo in C:\Users\batjo\dev\docs](0008-docs-outside-repo.md) | Superseded by 0010 |
+| 0010 | [Project docs live inside the repo in docs/](0010-docs-inside-repo.md) | Accepted |

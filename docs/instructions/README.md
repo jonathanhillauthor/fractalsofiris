@@ -1,6 +1,6 @@
-# Work orders (C:\Users\batjo\dev\docs\instructions)
+# Work orders (docs/instructions)
 
-Temporary work orders and reference material for Claude. This folder lives **outside the code repository** (one level up, next to `fractalsofiris`), so nothing here is committed to Git. Work orders are short-lived, and screenshots would bloat the repo.
+Temporary work orders and reference material for Claude. This folder lives in the code repository (see decision 0010), so work orders are committed to Git. Keep screenshots small and free of private information.
 
 ## Naming
 
@@ -15,4 +15,4 @@ Temporary work orders and reference material for Claude. This folder lives **out
 3. **Do the work.**
 4. **Report:** When finished, Claude shows the work order's "Done when" checklist with each item checked off (or explains any item that isn't).
 5. **Confirm:** The author reviews and confirms.
-6. **Clean up (only after confirmation):** Claude deletes the work order file and its subfolder, and records any architectural decision it produced as a new record in `C:\Users\batjo\dev\docs\models` ([index](../models/README.md)).
+6. **Clean up (only after confirmation):** Claude deletes the work order file and its subfolder, and records any architectural decision it produced as a new record in `docs/models` ([index](../models/README.md)).

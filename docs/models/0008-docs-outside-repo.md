@@ -1,6 +1,6 @@
 # 0008. Project docs live outside the repo in C:\Users\batjo\dev\docs
 
-- **Status:** Accepted
+- **Status:** Superseded by 0010
 - **Date:** 2026-12-05
 
 ## Context

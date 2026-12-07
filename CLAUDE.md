@@ -39,35 +39,33 @@ Set in `.env.local` (git-ignored) and in Vercel (Production + Preview):
 - Polls that fans can respond to.
 - Later: fan posts, and an AI-voice audiobook.
 
-## How we work: `..\docs`
+## How we work: `docs/`
 
-Working documents live **outside this repo** in `..\docs` (`C:\Users\batjo\dev\docs`), so nothing there is committed. Launch Claude Code from the repo folder with:
+Working documents live **inside this repo** in `docs/` and are committed with the code (decision record 0010, which superseded 0008). Never put secrets or private story text there.
 
-```
-claude --add-dir ..\docs
-```
-
-If `..\docs` isn't accessible in a session, say so and ask the author to relaunch with that flag. Decision record 0008 explains why the docs live there.
+- `docs/instructions/`: work orders
+- `docs/models/`: decision records
+- `docs/reports/`: progress logs and final reports from long runs
 
 ### Every session
 
-1. Read this file, `..\docs\models\README.md`, and any decision records relevant to the work.
-2. List the work orders in `..\docs\instructions` (ignore `README.md` and `_TEMPLATE.md`) and say which one you'll start with: **oldest first** unless the author says otherwise.
+1. Read this file, `docs/models/README.md`, and any decision records relevant to the work.
+2. List the work orders in `docs/instructions` (ignore `README.md` and `_TEMPLATE.md`) and say which one you'll start with: **oldest first** unless the author says otherwise.
 3. Read that work order and **everything it references**, then give a short plan and list anything the author must do themselves (dashboards, passwords, accounts) **before writing code**.
 4. Build it step by step, explaining in plain language.
 5. When done, **show the "Done when" checklist with each item checked off** (explain any that aren't).
-6. **Only after the author confirms:** delete the work order and its subfolder, write any new decision records in `..\docs\models`, and update the index.
+6. **Only after the author confirms:** delete the work order and its subfolder, write any new decision records in `docs/models`, and update the index.
 
-### Work orders: `..\docs\instructions\`
+### Work orders: `docs/instructions/`
 
 - Each work order is `YYYY-MM-DD-short-name.md` (copied from `_TEMPLATE.md`). Its screenshots and mockups go in a subfolder with the same name.
 
-### Decision records: `..\docs\models\`
+### Decision records: `docs/models/`
 
 **"Models" here means architectural decision records, not database or data models.**
 
 - One numbered file per decision: `NNNN-short-name.md` with Status (`Accepted` / `Superseded by NNNN`), Date, Context, Decision, Alternatives considered, Consequences.
 - **Never rewrite an accepted decision.** To change course, write a new record and change only the old one's Status to `Superseded by NNNN`.
-- Keep the index in `..\docs\models\README.md` up to date.
+- Keep the index in `docs/models/README.md` up to date.
 - Check the existing records before proposing changes that touch their areas.
 
