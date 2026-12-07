@@ -10,6 +10,19 @@ import { Checkbox, Select, TextField } from "@/components/ui/text-field";
 import { Badge } from "@/components/ui/badge";
 import { FeaturedExcerpts } from "@/components/home/featured-excerpts";
 import { StoryEditor } from "@/components/admin/story-editor";
+import { PollCard } from "@/components/polls/poll-card";
+import { buildPollViews } from "@/lib/polls";
+
+const SAMPLE_POLL = buildPollViews(
+  [{ id: "p1", question: "Which world should the next story visit?", status: "open", opened_at: "2026-12-01T10:00:00Z", closed_at: null, created_at: "", updated_at: "" }],
+  [
+    { id: "a", poll_id: "p1", label: "World 1", position: 0 },
+    { id: "b", poll_id: "p1", label: "World 5", position: 1 },
+    { id: "c", poll_id: "p1", label: "Somewhere new", position: 2 },
+  ],
+  [{ poll_id: "p1", option_id: "a", votes: 4 }, { poll_id: "p1", option_id: "b", votes: 7 }, { poll_id: "p1", option_id: "c", votes: 1 }],
+  [],
+)[0];
 
 // DEVELOPMENT ONLY: shows the site's components with made-up data, so the
 // look can be checked without a database. Returns 404 on the live site.
@@ -50,6 +63,11 @@ export default function PreviewPage() {
           { id: "e2", excerpt: "Nobody lights the lantern on the hill. Somebody does anyway.", story: { slug: "lantern", title: "What the Lantern Saw", world: w5 } },
         ]}
       />
+      <div className="mt-10 grid gap-6 md:grid-cols-3">
+        <PollCard poll={SAMPLE_POLL} signedIn={false} />
+        <PollCard poll={SAMPLE_POLL} signedIn />
+        <PollCard poll={{ ...SAMPLE_POLL, myVote: "b", status: "closed" }} signedIn />
+      </div>
       <div className="mt-10" />
       <WorldBar worlds={WORLDS} currentSlug="world-1" />
       <div className="grid gap-6 md:grid-cols-2">

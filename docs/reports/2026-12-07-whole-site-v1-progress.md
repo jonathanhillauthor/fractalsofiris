@@ -113,3 +113,17 @@ Times are local (Mountain Time).
 **Checked:** /subscribe at 360px and desktop in both themes; opened the dialog in Chrome, sent a message (shows the friendly error, because the hosted database doesn't have the new tables yet), Escape closes it. Fixed: the long button overflowed a 360px screen; a failed send cleared the message.
 
 **Not tested:** a successful send and the admin inbox with real messages (need the SQL run and an admin account).
+
+## Stage 8: Polls (17:30–18:15)
+
+**Done**
+- `/polls`: open polls first (newest first), then closed. Fans who haven't voted see the answers and a Vote button (results folded under "See the results so far"); after voting, bars with percentages and "Your vote". Visitors see results plus "Sign in or join free to vote". Friendly messages for "already voted" and "poll closed".
+- Home: "Have your say" section with the newest open poll and an "All polls" link (hidden when no poll is open).
+- Footer: links to Story Library, Polls and Subscribe, so /polls is always reachable.
+- `/admin/polls`: create (question, 2 to 6 answers, open now or draft, notify tick box), open a draft (with notify), close, reopen, delete with confirmation, results for each poll.
+- `lib/polls.ts`: results, percentages that add up to 100, ordering, answer clean-up; 5 new unit tests. Voting rules were already covered by the database tests. 66 tests pass.
+- Decision [0017](../models/0017-polls.md).
+
+**Checked:** poll cards (visitor, can vote, voted and closed) with sample data on /dev/preview at 360px and desktop in both themes, with no sideways scrolling; /polls in its "not set up yet" state; /admin/polls is 404 when signed out.
+
+**Not tested:** voting and the admin poll screens against a real database (need the SQL run and an admin account).
