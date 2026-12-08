@@ -6,24 +6,43 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test": "vitest run",
+    "typecheck": "next typegen && tsc --noEmit",
+    "db:combined": "node scripts/build-combined-sql.mjs"
   },
   "dependencies": {
+    "@material/material-color-utilities": "0.3.0",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.120.0",
+    "@tiptap/pm": "^3.35.2",
+    "@tiptap/react": "^3.35.2",
+    "@tiptap/starter-kit": "^3.35.2",
+    "lucide-react": "^1.88.0",
+    "mammoth": "^1.13.1",
     "next": "16.5.0",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "sanitize-html": "^2.18.2",
+    "server-only": "^0.0.1",
+    "unpdf": "^3.0.0"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.2",
     "@tailwindcss/turbopack": "4.3.3",
-    "@types/node": "^20",
+    "@types/node": "^24.19.4",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/sanitize-html": "^2.16.2",
+    "docx": "^9.16.2",
     "eslint": "^10",
     "eslint-config-next": "16.5.0",
+    "lighthouse": "^13.7.0",
+    "pdf-lib": "^1.17.1",
+    "playwright-core": "^1.65.2",
     "supabase": "3.5.0",
     "tailwindcss": "4.3.3",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "^5.1.2"
   }
 }

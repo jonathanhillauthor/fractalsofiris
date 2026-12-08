@@ -1,0 +1,158 @@
+import { LayoutDashboard, LogOut, UserRound } from "lucide-react";
+import Link from "next/link";
+import { Suspense } from "react";
+import { signOut } from "@/app/auth/actions";
+import { Avatar } from "@/components/ui/avatar";
+import { LinkButton } from "@/components/ui/button";
+import {
+  Menu,
+  MenuDivider,
+  MenuItem,
+  MenuItemButton,
+} from "@/components/ui/menu";
+import { NavDrawer } from "@/components/ui/nav-drawer";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
+import { TopAppBar } from "@/components/ui/top-app-bar";
+import { getCurrentUser } from "@/lib/profile";
+import { avatarUrl } from "@/lib/profile-urls";
+import { Logo } from "./logo";
+import { MainNav, MainNavFallback } from "./main-nav";
+import { NAV_LINKS } from "./nav-links";
+import { NotificationsArea } from "./notifications-area";
+
+// The parts of the header that depend on who's signed in. They read the
+// session on the server, inside <Suspense>, so the right buttons show on first load.
+async function UserActions() {
+  const user = await getCurrentUser();
+  if (!user) {
+    return (
+      <>
+        <LinkButton href="/signup" variant="filled" className="max-sm:hidden">
+          Join free
+        </LinkButton>
+        <LinkButton href="/login" variant="text" className="max-sm:px-2">
+          Sign in
+        </LinkButton>
+      </>
+    );
+  }
+  const name = user.profile?.display_name || user.email || "Your account";
+  return (
+    <>
+      <LinkButton href="/subscribe" variant="tonal" className="max-sm:hidden">
+        Subscribe
+      </LinkButton>
+      <NotificationsArea />
+      <Menu
+        label="Account menu"
+        trigger={
+          <Avatar
+            src={
+              user.profile?.avatar_path
+                ? avatarUrl(user.profile.avatar_path)
+                : null
+            }
+            name={name}
+            size={32}
+          />
+        }
+        triggerClassName="size-10"
+      >
+        <p className="truncate px-3 pb-2 type-body-small text-on-surface-variant">
+          {name}
+        </p>
+        <MenuItem href="/account" icon={<UserRound size={20} />}>
+          Account
+        </MenuItem>
+        {user.isAdmin && (
+          <MenuItem href="/admin" icon={<LayoutDashboard size={20} />}>
+            Admin
+          </MenuItem>
+        )}
+        <MenuDivider />
+        <form action={signOut}>
+          <MenuItemButton type="submit" icon={<LogOut size={20} />}>
+            Sign out
+          </MenuItemButton>
+        </form>
+      </Menu>
+    </>
+  );
+}
+
+// Shown at the bottom of the mobile drawer.
+async function DrawerFooter() {
+  const user = await getCurrentUser();
+  return user ? (
+    <LinkButton href="/subscribe" variant="tonal" className="w-full">
+      Subscribe
+    </LinkButton>
+  ) : (
+    <LinkButton href="/signup" variant="filled" className="w-full">
+      Join free
+    </LinkButton>
+  );
+}
+
+export function SiteHeader() {
+  return (
+    <>
+      <a
+        href="#main"
+        className="sr-only z-50 rounded-full bg-primary px-4 py-2 text-on-primary focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
+      >
+        Skip to content
+      </a>
+      <TopAppBar
+        leading={
+          <>
+            <div className="md:hidden">
+              {/* The drawer and nav read the current address, so they stream in. */}
+              <Suspense
+                fallback={
+                  <span className="inline-block size-10" aria-hidden="true" />
+                }
+              >
+                <NavDrawer
+                  title="Fractals of Iris"
+                  links={[...NAV_LINKS]}
+                  footer={
+                    <Suspense fallback={null}>
+                      <DrawerFooter />
+                    </Suspense>
+                  }
+                />
+              </Suspense>
+            </div>
+            <Link
+              href="/"
+              className="flex min-w-0 items-center gap-2 rounded-full pr-1"
+            >
+              <Logo />
+              <span className="truncate font-serif text-[1.0625rem] leading-6 sm:text-[1.375rem] sm:leading-7">
+                Fractals of Iris
+              </span>
+            </Link>
+          </>
+        }
+        nav={
+          <Suspense fallback={<MainNavFallback />}>
+            <MainNav />
+          </Suspense>
+        }
+        actions={
+          <>
+            <ThemeToggle />
+            <Suspense
+              fallback={
+                <span className="inline-block size-10" aria-hidden="true" />
+              }
+            >
+              <UserActions />
+            </Suspense>
+          </>
+        }
+      />
+    </>
+  );
+}

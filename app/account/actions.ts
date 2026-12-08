@@ -30,3 +30,16 @@ export async function updateProfile(_prev: FormState, formData: FormData): Promi
   refresh(); // update the header with the new name
   return { message: "Saved." };
 }
+
+// "Email me about new stories and polls" (whole-site v1, Stage 9).
+export async function updateEmailNotifications(_prev: FormState, formData: FormData): Promise<FormState> {
+  const enabled = formData.get("email_notifications") === "on";
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getClaims();
+  if (!data?.claims) return { error: "You're signed out. Please sign in again." };
+
+  const { error } = await supabase.from("profiles").update({ email_notifications: enabled }).eq("id", data.claims.sub);
+  if (error) return { error: "Your setting couldn't be saved. Please try again later." };
+  refresh();
+  return { message: enabled ? "Saved. We'll email you about new stories and polls." : "Saved. We won't email you." };
+}

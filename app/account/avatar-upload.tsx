@@ -3,6 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { Avatar } from "@/components/ui/avatar";
+import { buttonClasses } from "@/components/ui/button";
 import { avatarUrl } from "@/lib/profile-urls";
 
 const MAX_BYTES = 2 * 1024 * 1024; // 2 MB, same as the bucket's limit
@@ -59,22 +61,19 @@ export function AvatarUpload({ userId, currentPath }: { userId: string; currentP
   }
 
   return (
-    <div className="flex items-center gap-4">
+    <div className="flex flex-wrap items-center gap-4">
       {currentPath ? (
-        // Plain <img>: avatars are small, and this avoids image-optimisation limits.
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={avatarUrl(currentPath)}
-          alt="Your avatar"
-          className="h-20 w-20 rounded-full object-cover"
-        />
+        <Avatar src={avatarUrl(currentPath)} size={80} alt="Your avatar" />
       ) : (
-        <div className="flex h-20 w-20 items-center justify-center rounded-full bg-zinc-200 text-xs text-zinc-500">
+        <div className="flex size-20 items-center justify-center rounded-full bg-surface-container-highest type-label-medium text-on-surface-variant">
           No picture
         </div>
       )}
-      <div className="flex flex-col gap-1">
-        <label className="cursor-pointer text-sm font-medium underline">
+      <div className="flex flex-col gap-2">
+        <label
+          className={buttonClasses("outlined", uploading ? "pointer-events-none opacity-60" : "") +
+            " has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-secondary"}
+        >
           {uploading ? "Uploading…" : currentPath ? "Change picture" : "Upload a picture"}
           <input
             type="file"
@@ -84,9 +83,9 @@ export function AvatarUpload({ userId, currentPath }: { userId: string; currentP
             className="sr-only"
           />
         </label>
-        <span className="text-xs text-zinc-500">JPEG, PNG, WebP or GIF, up to 2 MB</span>
+        <span className="type-body-small text-on-surface-variant">JPEG, PNG, WebP or GIF, up to 2 MB</span>
         {error && (
-          <p role="alert" className="text-sm text-red-600">
+          <p role="alert" className="type-body-small text-error">
             {error}
           </p>
         )}

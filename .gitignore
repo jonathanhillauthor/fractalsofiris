@@ -42,3 +42,9 @@ next-env.d.ts
 
 .vercel
 .env*
+
+# local screenshots from scripts/screenshot.mjs
+/.screenshots/
+
+# The example file has no secrets and should be committed.
+!.env.example
