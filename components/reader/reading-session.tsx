@@ -48,6 +48,8 @@ type SessionContext = {
   finished: boolean;
   /** Called by the Finish reading button: clears the bookmark and stops saving positions. */
   setFinished: (finished: boolean, restoredManual?: number | null) => void;
+  /** Block of the manual bookmark, or null. */
+  manualIndex: number | null;
 };
 const ReadingSessionContext = createContext<SessionContext | null>(null);
 
@@ -377,7 +379,7 @@ export function ReadingSession({
   const hasBookmark = manualIndex !== null;
 
   return (
-    <ReadingSessionContext value={{ storyId, finished, setFinished }}>
+    <ReadingSessionContext value={{ storyId, finished, setFinished, manualIndex }}>
       <div
         ref={toolbarRef}
         className="sticky top-16 z-20 mt-6 flex h-14 items-center gap-2 border-b border-outline-variant bg-surface/95 px-1 backdrop-blur-sm"

@@ -61,3 +61,22 @@ Work order: [2026-12-08-bookmarks-library-map.md](../instructions/2026-12-08-boo
 - Headless Chrome doesn't really hide tabs, so the "tab hidden" save was checked through the `pagehide` path, which runs the same code.
 
 **Skipped:** the optional keyboard shortcut (see decision 0021).
+
+## Stage 3: Finish, save, card icons
+
+**Done**
+- **Finish reading** button at the end of every story for signed-in readers. It marks the story finished, clears its bookmarks, shows "Marked as finished" with **Undo** (which puts the bookmarks back), then offers **Up next: …** when the storyline has a next story. A finished story shows **Finished ✓** and **Mark as not finished**. Signed-out readers see "Sign in to keep track of the stories you finish". Decision [0023](../models/0023-finish-save-and-card-icons.md).
+- **Star** ("Save story" / "Saved") in the reader toolbar and on every story card. Snackbars: "Saved to My Library", or "Removed from My Library" with Undo.
+- **Story card corner icons** for signed-in readers: bookmark, check (finished) and the star, in the world colour. Screen readers hear them with the title ("Saved, Bookmarked"). In-progress stories get a slim progress bar. Icons for a whole list come from one query (`lib/reading/cards.ts`). Used in the library lists, storyline pages and Home's latest story.
+- `/dev/preview` now has two cards with sample icons.
+- **Checked in Chrome:**
+  - Card icons at 1280px (light) and 360px (dark).
+  - The star comes straight after the title in keyboard order, and pressing it doesn't open the story.
+  - The Finish and Finished states at the end of `/dev/reader`.
+  - On the real site, signed out (your hosted database has work order 3's tables and one story): `/`, `/library` and `/stories/unwanted` show no stars, icons or bookmark buttons, and nothing is sent to the progress route.
+- 110 tests pass; lint, type check and build pass.
+
+**Problems / workarounds**
+- The card already had a `status` prop (draft/published), so the new one is called `reading`.
+
+**Skipped:** nothing.

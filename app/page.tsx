@@ -11,6 +11,7 @@ import { lockedMessage } from "@/lib/access";
 import { loadOrNull } from "@/lib/data/errors";
 import { getFeaturedExcerpts } from "@/lib/data/home";
 import { getLatestStory, getLibrary, getViewer } from "@/lib/data/library";
+import { getCardStatuses } from "@/lib/reading/cards";
 
 async function Excerpts() {
   const excerpts = await loadOrNull(getFeaturedExcerpts);
@@ -20,6 +21,7 @@ async function Excerpts() {
 async function LatestStory() {
   const [story, library] = await Promise.all([loadOrNull(getLatestStory), loadOrNull(getLibrary)]);
   if (!story || !library) return null;
+  const statuses = await getCardStatuses([story.id]);
   return (
     <section aria-labelledby="latest-heading" className="flex flex-col gap-4">
       <h2 id="latest-heading" className="type-headline-small">
@@ -31,6 +33,7 @@ async function LatestStory() {
           storylineTitle={story.storyline.title}
           lockedMessage={story.canRead ? undefined : lockedMessage(story, library.levels, library.viewer)}
           showSignIn={!library.viewer.signedIn}
+          reading={statuses?.get(story.id)}
         />
       </div>
     </section>

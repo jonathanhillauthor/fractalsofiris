@@ -8,6 +8,8 @@ import { WorldFrame } from "@/components/world/WorldFrame";
 import { pageCountLabel } from "@/lib/config";
 import type { ReaderState } from "@/lib/reading/reader-state";
 import { prepareStoryText } from "@/lib/reading/story-text";
+import { SaveStoryButton } from "@/components/reading/save-story-button";
+import { FinishReading } from "./finish-reading";
 import { ReadingProgress } from "./reading-progress";
 import { ReadingSession } from "./reading-session";
 
@@ -86,11 +88,26 @@ export function StoryReader({ story, html, lockedMessage, signedIn, previous, ne
         <>
           {!preview && <ReadingProgress targetId="story-text" />}
           {reading && !preview ? (
-            <ReadingSession state={reading} blocks={text.blocks} title={story.title}>
+            <ReadingSession
+              state={reading}
+              blocks={text.blocks}
+              title={story.title}
+              saveButton={<SaveStoryButton storyId={reading.storyId} saved={reading.saved} />}
+            >
               {storyText}
+              <FinishReading next={next} />
             </ReadingSession>
           ) : (
-            storyText
+            <>
+              {storyText}
+              {!signedIn && !preview && (
+                <p className="mt-8 text-center type-body-medium text-on-surface-variant">
+                  <Link href="/login" className="rounded-xs text-primary underline underline-offset-2">
+                    Sign in to keep track of the stories you finish
+                  </Link>
+                </p>
+              )}
+            </>
           )}
         </>
       ) : (

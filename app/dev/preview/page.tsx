@@ -104,6 +104,31 @@ export default function PreviewPage() {
           world={w5}
         />
         <StoryCard slug="draft" title="Untitled draft" summary="" word_count={0} status="draft" canRead world={WORLDS[11]} />
+        {/* Signed-in reader's icons (the star can't save here: nobody is signed in). */}
+        <StoryCard
+          id="00000000-0000-4000-8000-000000000001"
+          slug="saved-bookmarked"
+          title="The Glass Sea"
+          summary="Saved, bookmarked and part-way through."
+          word_count={3400}
+          status="published"
+          canRead
+          world={w5}
+          storylineTitle="Storyline 1"
+          reading={{ saved: true, bookmarked: true, finished: false, progress: 0.42 }}
+          showProgress
+        />
+        <StoryCard
+          id="00000000-0000-4000-8000-000000000002"
+          slug="finished"
+          title="The Lighthouse Keeper"
+          summary="Finished, not saved."
+          word_count={1800}
+          status="published"
+          canRead
+          world={WORLDS[3]}
+          reading={{ saved: false, bookmarked: false, finished: true, progress: null }}
+        />
         <StorylineCard href="#" title="Storyline 1" description="Where it all begins." storyCount={3} world={w1} />
       </div>
       <Card className="mt-10 flex flex-col gap-4 p-6">

@@ -48,3 +48,4 @@ Files are numbered in order: `NNNN-short-name.md` (e.g. `0009-payment-provider.m
 | 0020 | [Reading progress: one private row per reader per story](0020-reading-progress-data.md) | Accepted |
 | 0021 | [Bookmarks in the reader: positions, automatic saving and opening](0021-bookmarks-in-the-reader.md) | Accepted |
 | 0022 | [Asking "Move your bookmark?" when leaving](0022-move-bookmark-questions.md) | Accepted |
+| 0023 | [Finish reading, the star, and story card icons](0023-finish-save-and-card-icons.md) | Accepted |
