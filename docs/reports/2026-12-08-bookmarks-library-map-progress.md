@@ -134,3 +134,12 @@ Work order: [2026-12-08-bookmarks-library-map.md](../instructions/2026-12-08-boo
   - Going Home and pressing Back keeps the scroll position (8704 px before and after).
   - All the stage 2 reader checks still pass.
 - 114 tests pass; lint, type check and build pass.
+
+## Stage 6: Final report
+
+**Done**
+- [Final report](2026-12-08-bookmarks-library-map-report.md) for Jonathan: what works by page, what's not done or tested, setup steps with PowerShell commands and a test script, decisions 0020–0025, and suggested next work.
+- Short summary and link added at the bottom of the work order.
+- No Next.js feedback to report: the one surprise (hidden kept pages, see the stage 5 polish fix) is documented in the bundled docs.
+
+**Skipped:** nothing.

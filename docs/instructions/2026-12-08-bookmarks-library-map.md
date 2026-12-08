@@ -177,3 +177,17 @@ Write `docs/reports/2026-12-08-bookmarks-library-map-report.md` for Jonathan, wh
 3. **Setup steps**, with exact PowerShell commands and places to click: paste `supabase/bookmarks-library-map-all.sql` into the Supabase SQL editor and run it; run the site locally; a short test script (sign in, open a story, scroll, bookmark, scroll much further, click Home and see the question, close the tab mid-story and reopen it, finish a story and see the check, star a story, open My Library, sign out and check nothing personal shows and My Library shows the sign-in message, open Fractals Map); how to review and merge, and that merging to main deploys on Vercel.
 4. **Decisions made**, one line each with links.
 5. **Suggested next work order** (for example: "never read" filter, Finished section, the real Fractals Map).
+
+---
+
+## Result (2026-12-08)
+
+All stages done on branch `bookmarks-library-map` (made from `whole-site-v1`; not pushed, merged or deployed; hosted Supabase not changed). Built:
+- bookmarks (manual and automatic), the bookmark ribbon, resume on open with "Start from the beginning", and `?from=start`;
+- both "Move your bookmark?" questions;
+- Finish reading with Undo, and the star;
+- card icons, My Library (with a Finished section) and the Fractals Map placeholder with its mount point and guide.
+
+114 tests, lint, type check and build pass. Checked in Chrome with sample data and signed out; signed-in use still needs your test.
+
+**First step:** run `supabase/bookmarks-library-map-all.sql` in the Supabase SQL editor. Full report, setup steps and test script: [docs/reports/2026-12-08-bookmarks-library-map-report.md](../reports/2026-12-08-bookmarks-library-map-report.md).
