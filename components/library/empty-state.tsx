@@ -7,9 +7,11 @@ export function EmptyState({
   title,
   children,
   action,
+  headingLevel: Heading = "h2",
 }: {
   icon?: ReactNode;
   title: string;
+  headingLevel?: "h2" | "h3";
   children?: ReactNode;
   action?: ReactNode;
 }) {
@@ -20,7 +22,7 @@ export function EmptyState({
           {icon}
         </span>
       )}
-      <h2 className="type-title-large">{title}</h2>
+      <Heading className="type-title-large">{title}</Heading>
       {children && <p className="max-w-md type-body-medium text-on-surface-variant">{children}</p>}
       {action && <div className="mt-2">{action}</div>}
     </Card>

@@ -7,6 +7,9 @@ import { SetupNeeded } from "@/components/site/setup-needed";
 import { lockedMessage } from "@/lib/access";
 import { loadOrNull } from "@/lib/data/errors";
 import { getLibrary, getStoryBySlug, getStoryText } from "@/lib/data/library";
+import { getStoryProgress } from "@/lib/reading/progress";
+import { readerState } from "@/lib/reading/reader-state";
+import { prepareStoryText } from "@/lib/reading/story-text";
 
 export async function generateMetadata({ params }: PageProps<"/stories/[slug]">) {
   const { slug } = await params;
@@ -15,8 +18,14 @@ export async function generateMetadata({ params }: PageProps<"/stories/[slug]">)
   return { title: found.story.title, description: found.story.summary || undefined };
 }
 
-async function Story({ params }: { params: PageProps<"/stories/[slug]">["params"] }) {
-  const { slug } = await params;
+async function Story({
+  params,
+  searchParams,
+}: {
+  params: PageProps<"/stories/[slug]">["params"];
+  searchParams: PageProps<"/stories/[slug]">["searchParams"];
+}) {
+  const [{ slug }, query] = await Promise.all([params, searchParams]);
   // null here means the database tables don't exist yet.
   if (!(await loadOrNull(getLibrary))) {
     return (
@@ -34,6 +43,23 @@ async function Story({ params }: { params: PageProps<"/stories/[slug]">["params"
   // row-level security would return nothing for a locked story.
   const html = story.canRead ? await getStoryText(story.id) : null;
 
+  // Bookmarks and progress, for signed-in readers only. Null (features
+  // hidden) for visitors, or if the story_progress table isn't set up yet.
+  let reading = null;
+  if (html !== null && viewer.signedIn) {
+    const progress = await loadOrNull(async () => ({ row: await getStoryProgress(story.id) }));
+    if (progress) {
+      reading = {
+        ...readerState(story.id, progress.row, prepareStoryText(html).blocks, {
+          // ?from=start opens at the top, ignoring the bookmark.
+          fromStart: query.from === "start",
+        }),
+        // New on every server render: each fresh open is a new reading visit.
+        visitId: crypto.randomUUID(),
+      };
+    }
+  }
+
   return (
     <StoryReader
       story={story}
@@ -42,11 +68,12 @@ async function Story({ params }: { params: PageProps<"/stories/[slug]">["params"
       signedIn={viewer.signedIn}
       previous={previous}
       next={next}
+      reading={reading}
     />
   );
 }
 
-export default function StoryPage({ params }: PageProps<"/stories/[slug]">) {
+export default function StoryPage({ params, searchParams }: PageProps<"/stories/[slug]">) {
   return (
     <Page width="lg">
       <Suspense
@@ -60,7 +87,7 @@ export default function StoryPage({ params }: PageProps<"/stories/[slug]">) {
           </div>
         }
       >
-        <Story params={params} />
+        <Story params={params} searchParams={searchParams} />
       </Suspense>
     </Page>
   );

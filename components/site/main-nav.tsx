@@ -20,7 +20,7 @@ export function MainNav() {
                 href={link.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "state-layer inline-flex h-10 items-center rounded-full px-4 type-label-large",
+                  "state-layer inline-flex h-10 items-center rounded-full px-4 type-label-large whitespace-nowrap",
                   active ? "bg-secondary-container text-on-secondary-container" : "text-on-surface-variant",
                 )}
               >
@@ -44,7 +44,7 @@ export function MainNavFallback() {
           <li key={link.href}>
             <Link
               href={link.href}
-              className="state-layer inline-flex h-10 items-center rounded-full px-4 type-label-large text-on-surface-variant"
+              className="state-layer inline-flex h-10 items-center rounded-full px-4 type-label-large whitespace-nowrap text-on-surface-variant"
             >
               {link.label}
             </Link>

@@ -1,0 +1,34 @@
+HOW TO START THE BOOKMARKS / MY LIBRARY / FRACTALS MAP RUN (Windows, PowerShell)
+==============================================================================
+
+BEFORE YOU START (about 5 minutes)
+
+1. The work order is already saved in C:\Users\batjo\dev\fractalsofiris\docs\instructions, next to your earlier ones.
+
+2. If you'll be away, stop the computer from sleeping
+   (Settings > System > Power > Screen and sleep > "When plugged in, put my device to sleep after": Never).
+
+3. Update Claude Code:
+     claude update
+
+4. Open PowerShell in your app folder (cd C:\Users\batjo\dev\fractalsofiris) and make sure your work is committed:
+     git status
+   If it lists changed files, commit them first.
+   The run starts from main if you've merged the whole-site-v1 branch, otherwise from whole-site-v1.
+
+START THE RUN
+
+Copy and paste this whole block into PowerShell and press Enter:
+
+claude -p 'Read docs\instructions\2026-12-08-bookmarks-library-map.md. That is your work order. Follow it from start to finish without asking me anything. Make decisions yourself and record them as the order says. Work through every stage in order, commit after each one, keep the progress log updated, and always finish with the final report.' --permission-mode auto | Tee-Object -FilePath bookmarks-library-map-run.txt
+
+(Your docs folder is inside the app folder, so the line above uses docs\instructions.)
+
+To check on it while it runs, open docs\reports\2026-12-08-bookmarks-library-map-progress.md.
+
+AFTER IT FINISHES
+
+Open docs\reports\2026-12-08-bookmarks-library-map-report.md and follow its setup steps.
+The first step is pasting supabase\bookmarks-library-map-all.sql into the Supabase SQL editor and running it.
+To ask questions or have it continue, run:
+  claude --continue

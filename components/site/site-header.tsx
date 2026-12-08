@@ -1,4 +1,4 @@
-import { LayoutDashboard, LogOut, UserRound } from "lucide-react";
+import { LayoutDashboard, LibraryBig, LogOut, UserRound } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 import { signOut } from "@/app/auth/actions";
@@ -61,6 +61,9 @@ async function UserActions() {
         <p className="truncate px-3 pb-2 type-body-small text-on-surface-variant">
           {name}
         </p>
+        <MenuItem href="/my-library" icon={<LibraryBig size={20} />}>
+          My Library
+        </MenuItem>
         <MenuItem href="/account" icon={<UserRound size={20} />}>
           Account
         </MenuItem>
@@ -106,7 +109,7 @@ export function SiteHeader() {
       <TopAppBar
         leading={
           <>
-            <div className="md:hidden">
+            <div className="lg:hidden">
               {/* The drawer and nav read the current address, so they stream in. */}
               <Suspense
                 fallback={

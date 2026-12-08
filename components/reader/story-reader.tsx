@@ -6,8 +6,12 @@ import { Notice } from "@/components/site/page";
 import { LinkButton } from "@/components/ui/button";
 import { WorldFrame } from "@/components/world/WorldFrame";
 import { pageCountLabel } from "@/lib/config";
-import { sanitizeStoryHtml } from "@/lib/story-html";
+import type { ReaderState } from "@/lib/reading/reader-state";
+import { prepareStoryText } from "@/lib/reading/story-text";
+import { SaveStoryButton } from "@/components/reading/save-story-button";
+import { FinishReading } from "./finish-reading";
 import { ReadingProgress } from "./reading-progress";
+import { ReadingSession } from "./reading-session";
 
 type StoryLink = { slug: string; title: string } | null;
 
@@ -28,13 +32,27 @@ export type StoryReaderProps = {
   next?: StoryLink;
   /** Admin preview: no navigation links, a banner instead. */
   preview?: boolean;
+  /** The signed-in reader's bookmarks and progress; omitted for visitors and previews. */
+  reading?: ReaderState | null;
 };
 
 // The reading view: world-framed header (title, summary, page count), then the
 // text in the reading font. When the story is locked, the text is never
 // fetched and a sign-in message is shown instead.
-export function StoryReader({ story, html, lockedMessage, signedIn, previous, next, preview }: StoryReaderProps) {
+export function StoryReader({ story, html, lockedMessage, signedIn, previous, next, preview, reading }: StoryReaderProps) {
   const { world, storyline } = story;
+  // Sanitised again here (it was cleaned on save too), so only safe
+  // formatting tags can ever reach the page. Each block gets a number
+  // (data-block) so bookmarks can find it.
+  const text = html !== null ? prepareStoryText(html) : null;
+  const storyText = text && (
+    <>
+      <div id="story-text" className="story-text mx-auto mt-10 px-1" dangerouslySetInnerHTML={{ __html: text.html }} />
+      <p aria-hidden="true" className="mt-10 text-center text-world-ink">
+        ◆
+      </p>
+    </>
+  );
   return (
     <article style={{ "--world": world.color } as CSSProperties} className="mx-auto w-full max-w-3xl">
       {!preview && (
@@ -66,19 +84,32 @@ export function StoryReader({ story, html, lockedMessage, signedIn, previous, ne
         </p>
       </WorldFrame>
 
-      {html !== null ? (
+      {text ? (
         <>
           {!preview && <ReadingProgress targetId="story-text" />}
-          <div
-            id="story-text"
-            className="story-text mx-auto mt-10 px-1"
-            // Sanitised again here (it was cleaned on save too), so only safe
-            // formatting tags can ever reach the page.
-            dangerouslySetInnerHTML={{ __html: sanitizeStoryHtml(html) }}
-          />
-          <p aria-hidden="true" className="mt-10 text-center text-world-ink">
-            ◆
-          </p>
+          {reading && !preview ? (
+            <ReadingSession
+              key={reading.visitId}
+              state={reading}
+              blocks={text.blocks}
+              title={story.title}
+              saveButton={<SaveStoryButton storyId={reading.storyId} saved={reading.saved} />}
+            >
+              {storyText}
+              <FinishReading next={next} />
+            </ReadingSession>
+          ) : (
+            <>
+              {storyText}
+              {!signedIn && !preview && (
+                <p className="mt-8 text-center type-body-medium text-on-surface-variant">
+                  <Link href="/login" className="rounded-xs text-primary underline underline-offset-2">
+                    Sign in to keep track of the stories you finish
+                  </Link>
+                </p>
+              )}
+            </>
+          )}
         </>
       ) : (
         <div className="mx-auto mt-10 flex max-w-md flex-col items-center gap-4 text-center">

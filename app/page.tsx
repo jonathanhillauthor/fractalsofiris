@@ -1,4 +1,4 @@
-import { Library, Sparkles } from "lucide-react";
+import { Library, Orbit, Sparkles } from "lucide-react";
 import { Suspense } from "react";
 import { FeaturedExcerpts } from "@/components/home/featured-excerpts";
 import { HomePoll } from "@/components/home/home-poll";
@@ -7,10 +7,12 @@ import { Skeleton } from "@/components/site/loading";
 import { LinkButton } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { TAGLINE, WHAT_WE_DO } from "@/content/home";
+import { MAP_TEASER } from "@/content/map";
 import { lockedMessage } from "@/lib/access";
 import { loadOrNull } from "@/lib/data/errors";
 import { getFeaturedExcerpts } from "@/lib/data/home";
 import { getLatestStory, getLibrary, getViewer } from "@/lib/data/library";
+import { getCardStatuses } from "@/lib/reading/cards";
 
 async function Excerpts() {
   const excerpts = await loadOrNull(getFeaturedExcerpts);
@@ -20,6 +22,7 @@ async function Excerpts() {
 async function LatestStory() {
   const [story, library] = await Promise.all([loadOrNull(getLatestStory), loadOrNull(getLibrary)]);
   if (!story || !library) return null;
+  const statuses = await getCardStatuses([story.id]);
   return (
     <section aria-labelledby="latest-heading" className="flex flex-col gap-4">
       <h2 id="latest-heading" className="type-headline-small">
@@ -31,6 +34,7 @@ async function LatestStory() {
           storylineTitle={story.storyline.title}
           lockedMessage={story.canRead ? undefined : lockedMessage(story, library.levels, library.viewer)}
           showSignIn={!library.viewer.signedIn}
+          reading={statuses?.get(story.id)}
         />
       </div>
     </section>
@@ -107,6 +111,19 @@ export default function Home() {
       <Suspense fallback={null}>
         <HomePoll />
       </Suspense>
+
+      <Card variant="outlined" className="flex flex-col items-start gap-3 p-6 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-start gap-4">
+          <Orbit size={32} aria-hidden="true" className="shrink-0 text-secondary" />
+          <div>
+            <h2 className="type-title-large">{MAP_TEASER.title}</h2>
+            <p className="mt-1 type-body-medium text-on-surface-variant">{MAP_TEASER.body}</p>
+          </div>
+        </div>
+        <LinkButton href="/map" variant="tonal">
+          {MAP_TEASER.link}
+        </LinkButton>
+      </Card>
 
       <Suspense fallback={null}>
         <JoinCallToAction />
