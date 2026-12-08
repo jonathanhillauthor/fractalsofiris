@@ -2,5 +2,6 @@
 export const NAV_LINKS = [
   { href: "/", label: "Home" },
   { href: "/library", label: "Story Library" },
+  { href: "/my-library", label: "My Library" },
   { href: "/subscribe", label: "Subscribe" },
 ] as const;

@@ -80,3 +80,21 @@ Work order: [2026-12-08-bookmarks-library-map.md](../instructions/2026-12-08-boo
 - The card already had a `status` prop (draft/published), so the new one is called `reading`.
 
 **Skipped:** nothing.
+
+## Stage 4: My Library
+
+**Done**
+- **`/my-library`**, open to everyone. Decision [0024](../models/0024-my-library.md).
+  - **Visitors:** the heading and a "Sign in to save and bookmark stories" card with **Sign in** and **Create a free account**. It's chosen on the server, and no reading data is queried.
+  - **Signed-in readers:** **Continue reading** ("About N% read", newest opened first) and **Saved stories** (newest saved first), each with its own empty state and a link to the Story Library. The optional **Finished** section is built too, collapsed.
+  - Un-starring hides a story from Saved at once, with Undo. Locked and unpublished stories are left out.
+- **Navigation:** My Library is in the header (after Story Library), the drawer and the avatar menu.
+- The header now switches to the drawer below **1024px** (was 768px). At 768px the links wrapped and the site name was cut off.
+- `sortMyLibrary` with 4 tests (ordering, a story in both lists, finished, locked hidden). 114 tests pass; lint, type check and build pass.
+- **Checked in Chrome:** `/my-library` signed out at 360px and 1280px in light and dark, and the header at 768, 900, 1024 and 1280px.
+
+**Problems / workarounds**
+- Sign-in doesn't support `?next=`, so there's no return to My Library after signing in (the order says not to change auth for it).
+- The signed-in view couldn't be tried without an account and the new table. Its pieces (cards, star, sorting) were checked separately.
+
+**Skipped:** nothing.
