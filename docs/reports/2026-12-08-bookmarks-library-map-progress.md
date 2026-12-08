@@ -122,3 +122,15 @@ Work order: [2026-12-08-bookmarks-library-map.md](../instructions/2026-12-08-boo
 - The automated accessibility score ran in light mode. Dark mode was checked by eye in screenshots.
 
 **Skipped:** nothing.
+
+### Stage 5, polish fix (found while reviewing)
+
+- **Bug fixed:** leaving a story through a link saved the wrong place (the last paragraph instead of the one on screen).
+  - **Cause:** with Cache Components, Next.js 16 keeps a page you leave **hidden in the background**, so Back is instant (documented in the bundled docs' Cache Components migration guide). The next page's scroll was being measured against the hidden story.
+  - **Fix:** the reader now remembers the paragraph on screen at each scroll (ignoring scrolls while the story is hidden), and uses that when leaving.
+- **Also fixed:** coming back with **Back** no longer repeats the opening jump or banner. The reader stays where they were.
+- **Checked in Chrome:**
+  - Leaving at paragraph 44 now saves 44.
+  - Going Home and pressing Back keeps the scroll position (8704 px before and after).
+  - All the stage 2 reader checks still pass.
+- 114 tests pass; lint, type check and build pass.

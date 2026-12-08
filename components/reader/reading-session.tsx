@@ -109,6 +109,10 @@ export function ReadingSession({
     settled: false,
     dirty: false,
     lastSaved: { index: state.autoIndex ?? -1, pending: false },
+    /** The current block as of the last scroll (used when the text is already gone). */
+    lastKnown: 0,
+    /** The opening jump (or question) has happened; coming back with Back doesn't repeat it. */
+    opened: false,
   });
   useEffect(() => {
     live.current.manualIndex = manualIndex;
@@ -157,10 +161,12 @@ export function ReadingSession({
   // ----- Saving the automatic position --------------------------------------
 
   const saveAuto = useCallback(
-    (mode: "fetch" | "beacon", leaving: boolean) => {
+    (mode: "fetch" | "beacon", leaving: boolean, remembered = false) => {
       const l = live.current;
       if (l.finishedThisVisit || !l.userScrolled) return;
-      const index = currentBlock();
+      // When the page is being replaced by another one, its layout can't be
+      // trusted any more: use the block remembered at the last scroll.
+      const index = remembered ? l.lastKnown : currentBlock();
       const pending =
         leaving && !l.asked && l.manualIndex !== null && isGoodDistancePast(l.manualIndex, index, blocks);
       if (index === l.lastSaved.index && pending === l.lastSaved.pending) return;
@@ -173,7 +179,17 @@ export function ReadingSession({
   useEffect(() => {
     post({ storyId, kind: "open" }, "fetch");
     const l = live.current;
+    let frame = 0;
     const onScroll = () => {
+      if (!frame) {
+        frame = requestAnimationFrame(() => {
+          frame = 0;
+          // Next.js keeps a page you've left hidden in the background (for a
+          // quick Back); scrolling the next page mustn't count as reading this one.
+          const text = document.getElementById(TEXT_ID);
+          if (text && text.getClientRects().length > 0) l.lastKnown = currentBlock();
+        });
+      }
       if (!l.settled) return;
       l.userScrolled = true;
       l.dirty = true;
@@ -196,21 +212,26 @@ export function ReadingSession({
       document.removeEventListener("visibilitychange", onHidden);
       window.removeEventListener("pagehide", onPageHide);
       clearInterval(timer);
+      if (frame) cancelAnimationFrame(frame);
       // Leaving the page inside the site (including the back button).
-      saveAuto("fetch", true);
+      saveAuto("fetch", true, true);
     };
-  }, [saveAuto, storyId]);
+  }, [currentBlock, saveAuto, storyId]);
 
   // ----- Opening: jump to the bookmark --------------------------------------
 
+  // Returns a function that cancels the jump if it hasn't happened yet.
   const jumpTo = useCallback(
     (index: number, kind: "manual" | "auto") => {
       const l = live.current;
+      let cancelled = false;
       l.settled = false;
       const settle = () => {
         l.settled = true;
       };
       (document.fonts?.ready ?? Promise.resolve()).then(() => {
+        if (cancelled) return;
+        l.opened = true;
         scrollToBlock(index);
         setBanner(kind);
         // Our own scrolling isn't the reader scrolling.
@@ -219,26 +240,34 @@ export function ReadingSession({
           setTimeout(settle, 2500);
         } else setTimeout(settle, 150);
       });
+      return () => {
+        cancelled = true;
+      };
     },
     [scrollToBlock],
   );
 
   useEffect(() => {
     const l = live.current;
+    // Coming back to a page Next.js kept in the background: stay where they were.
+    if (l.opened) return;
     // A link to a place in the page (#…) wins over the bookmark.
     if (window.location.hash) {
+      l.opened = true;
       l.settled = true;
       return;
     }
     if (state.askOnOpen) {
+      l.opened = true;
       // Wait for the answer before jumping. (A state change from this
-      // one-time effect: it only ever runs on the first render.)
+      // one-time effect: it only runs when the page first opens.)
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setAskOnOpen(true);
       return;
     }
-    if (state.target) jumpTo(state.target.index, state.target.kind);
-    else l.settled = true;
+    if (state.target) return jumpTo(state.target.index, state.target.kind);
+    l.opened = true;
+    l.settled = true;
     // Only when the page first opens.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
