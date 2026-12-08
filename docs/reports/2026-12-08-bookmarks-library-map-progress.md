@@ -33,3 +33,31 @@ Work order: [2026-12-08-bookmarks-library-map.md](../instructions/2026-12-08-boo
 - The migration was tested in PGlite, not a local Supabase (no Docker).
 
 **Skipped:** nothing.
+
+## Stage 2: Bookmarks and opening
+
+**Done**
+- **Reader toolbar** (signed-in readers who can read the story): a slim bar that sticks under the site header, with the story title, the bookmark button (Bookmark / BookmarkCheck), and a menu with "Go to bookmark" and "Remove bookmark" (with Undo). Snackbars: "Bookmark saved", "Bookmark moved", "Bookmark removed". Decision [0021](../models/0021-bookmarks-in-the-reader.md).
+- **Ribbon in the text:** a bookmark icon in the world colour, labelled "Your bookmark". It sits in the margin on wide screens and at the start of the paragraph on phones.
+- **Automatic position:** saved every ~10 s while scrolling, when the tab is hidden or closed (`sendBeacon`), and when leaving inside the site (`fetch` keepalive). New route handler `app/api/reading-progress/route.ts`; button actions in `app/stories/actions.ts`.
+- **Opening:** jumps to the bookmark, else where you left off, after the text and fonts load (no smooth scroll with reduced motion). A banner in the toolbar says "Resumed from your bookmark" / "Resumed where you left off", with **Start from the beginning**. It goes after 8 s or on scroll. `?from=start`, `#fragment` links and finished stories open at the top.
+- **"Move your bookmark?"** when leaving through a link a good distance past the bookmark (Move bookmark / Keep old bookmark / Cancel). After closing the tab (or using Back), `prompt_pending` is set and the question is asked on the next open. Asked at most once per visit. Decision [0022](../models/0022-move-bookmark-questions.md).
+- The snackbar now supports an action button (used for Undo). Existing uses are unchanged.
+- If the new table isn't set up yet, the reader works exactly as before.
+- Development-only page `/dev/reader` with made-up bookmark data (`?ask=1`, `?mode=auto`, `?mode=finished`, `?from=start`).
+- **Checked in Chrome** (development server, desktop and 360px, light and dark):
+  - It jumps to the bookmark, with the banner and the ribbon at paragraph 4.
+  - Reading far ahead and clicking Home shows the question. Cancel stays.
+  - "Keep old bookmark" on a Previous story link navigates and saves the position.
+  - `?ask=1` asks before jumping. Auto mode jumps to where you left off. `?from=start` and finished stories open at the top.
+  - The 10-second automatic save sends the right paragraph and snippet.
+  - Closing the page (`pagehide`) far past the bookmark sends a beacon with `promptPending: true`.
+  - No sideways scrolling at 360px.
+- Tests: `reader-state.test.ts` (where to open, when to ask). 110 tests pass; lint, type check and build pass.
+
+**Problems / workarounds**
+- At 360px the banner text was cut off, so on phones the message and its button now stack inside the toolbar.
+- Saving can't really be tested without signing in (it answers "not signed in"), so the checks above cover what the browser sends, not the database write. The database side is covered by the PGlite tests.
+- Headless Chrome doesn't really hide tabs, so the "tab hidden" save was checked through the `pagehide` path, which runs the same code.
+
+**Skipped:** the optional keyboard shortcut (see decision 0021).

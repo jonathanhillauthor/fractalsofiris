@@ -37,7 +37,9 @@ function decodeEntities(text: string) {
 }
 
 function blockText(html: string) {
-  return decodeEntities(html.replace(/<br\s*\/?>/gi, " ").replace(/<[^>]*>/g, " "));
+  // Bold/italic tags can sit inside a word ("don<em>'</em>t"), so they vanish;
+  // line breaks and inner paragraphs separate words.
+  return decodeEntities(html.replace(/<\/?(strong|em)>/gi, "").replace(/<[^>]*>/g, " "));
 }
 
 export function numberBlocks(cleanHtml: string): { html: string; blocks: BlockInfo[] } {

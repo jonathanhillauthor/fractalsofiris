@@ -277,6 +277,10 @@
   & p {
     margin-block: 0 1em;
   }
+  /* Numbered blocks: the bookmark ribbon is placed beside them. */
+  & [data-block] {
+    position: relative;
+  }
   & h2 {
     font-size: 1.5rem;
     line-height: 2rem;
