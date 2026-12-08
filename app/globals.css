@@ -322,3 +322,55 @@
     letter-spacing: 0.5em;
   }
 }
+
+/*
+ * Material 3 slider look for <input type="range" class="m3-slider">:
+ * a 4px track, a round 20px handle, and the greyed-out disabled colours.
+ */
+@utility m3-slider {
+  appearance: none;
+  width: 100%;
+  height: 2.5rem;
+  background: transparent;
+  cursor: pointer;
+  &::-webkit-slider-runnable-track {
+    height: 4px;
+    border-radius: 9999px;
+    background: var(--md-sys-color-secondary-container);
+  }
+  &::-moz-range-track {
+    height: 4px;
+    border-radius: 9999px;
+    background: var(--md-sys-color-secondary-container);
+  }
+  &::-webkit-slider-thumb {
+    appearance: none;
+    width: 20px;
+    height: 20px;
+    margin-top: -8px;
+    border-radius: 9999px;
+    background: var(--md-sys-color-primary);
+  }
+  &::-moz-range-thumb {
+    width: 20px;
+    height: 20px;
+    border: 0;
+    border-radius: 9999px;
+    background: var(--md-sys-color-primary);
+  }
+  &:disabled {
+    cursor: not-allowed;
+  }
+  &:disabled::-webkit-slider-runnable-track {
+    background: color-mix(in srgb, var(--md-sys-color-on-surface) 12%, transparent);
+  }
+  &:disabled::-moz-range-track {
+    background: color-mix(in srgb, var(--md-sys-color-on-surface) 12%, transparent);
+  }
+  &:disabled::-webkit-slider-thumb {
+    background: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, var(--md-sys-color-surface));
+  }
+  &:disabled::-moz-range-thumb {
+    background: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, var(--md-sys-color-surface));
+  }
+}

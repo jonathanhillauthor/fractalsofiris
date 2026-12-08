@@ -1,4 +1,4 @@
-import { Library, Sparkles } from "lucide-react";
+import { Library, Orbit, Sparkles } from "lucide-react";
 import { Suspense } from "react";
 import { FeaturedExcerpts } from "@/components/home/featured-excerpts";
 import { HomePoll } from "@/components/home/home-poll";
@@ -7,6 +7,7 @@ import { Skeleton } from "@/components/site/loading";
 import { LinkButton } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { TAGLINE, WHAT_WE_DO } from "@/content/home";
+import { MAP_TEASER } from "@/content/map";
 import { lockedMessage } from "@/lib/access";
 import { loadOrNull } from "@/lib/data/errors";
 import { getFeaturedExcerpts } from "@/lib/data/home";
@@ -110,6 +111,19 @@ export default function Home() {
       <Suspense fallback={null}>
         <HomePoll />
       </Suspense>
+
+      <Card variant="outlined" className="flex flex-col items-start gap-3 p-6 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-start gap-4">
+          <Orbit size={32} aria-hidden="true" className="shrink-0 text-secondary" />
+          <div>
+            <h2 className="type-title-large">{MAP_TEASER.title}</h2>
+            <p className="mt-1 type-body-medium text-on-surface-variant">{MAP_TEASER.body}</p>
+          </div>
+        </div>
+        <LinkButton href="/map" variant="tonal">
+          {MAP_TEASER.link}
+        </LinkButton>
+      </Card>
 
       <Suspense fallback={null}>
         <JoinCallToAction />

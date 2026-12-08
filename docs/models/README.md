@@ -50,3 +50,4 @@ Files are numbered in order: `NNNN-short-name.md` (e.g. `0009-payment-provider.m
 | 0022 | [Asking "Move your bookmark?" when leaving](0022-move-bookmark-questions.md) | Accepted |
 | 0023 | [Finish reading, the star, and story card icons](0023-finish-save-and-card-icons.md) | Accepted |
 | 0024 | [My Library page and navigation](0024-my-library.md) | Accepted |
+| 0025 | [Fractals Map: a placeholder with a fixed mount point, no database tables yet](0025-fractals-map-placeholder.md) | Accepted |

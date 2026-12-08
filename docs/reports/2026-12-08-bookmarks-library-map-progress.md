@@ -98,3 +98,27 @@ Work order: [2026-12-08-bookmarks-library-map.md](../instructions/2026-12-08-boo
 - The signed-in view couldn't be tried without an account and the new table. Its pieces (cards, star, sorting) were checked separately.
 
 **Skipped:** nothing.
+
+## Stage 5: Fractals Map and polish
+
+**Done**
+- **`/map` (Fractals Map)**, open to everyone. Decision [0025](../models/0025-fractals-map-placeholder.md).
+  - The heading and a placeholder description (in `content/map.ts`).
+  - A full-width night-sky stage: 16:9 on desktop, 3:4 on phones, at least 60% of the screen height. It has faint CSS-only orbits and a centred "Coming soon".
+  - A disabled M3-style **Time** slider with placeholder start and end labels and a "Coming soon" note.
+  - Linked from the header, the drawer, and a teaser card on Home.
+- **Night-sky colours from the theme:** a new `.theme-dark` class gives one element the dark M3 scheme in either theme, so there are no hard-coded colours.
+- **Mount point** `components/map/FractalsMapMount.tsx` (stage `#fractals-map-root`, time state, slider), types in `lib/map/types.ts`, four placeholder planets in `lib/map/sample-planets.ts`. No planet tables (see decision 0025).
+- **Guide:** `docs/fractals-map-integration.md`. I tried its steps with a throwaway test visualiser: it type-checked, appeared in the stage ("4 planets at day 0") and the slider switched on. Then I put everything back.
+- **Polish pass:**
+  - **Keyboard only:** tab order through the breadcrumbs, then star, bookmark, then bookmark options. The menu opens with Enter, arrows move, Escape returns focus. "Go to bookmark" works.
+  - Enter on the header's Home link far past the bookmark opens the question, with focus on Cancel. Escape stays on the page.
+  - Finish reading is reachable. Focus rings are visible in light and dark.
+  - **360px and 1280px, light and dark:** reader, banner, cards, My Library, map, Home teaser, with no sideways scrolling. Header checked at 768, 900, 1024 and 1280px.
+  - **Lighthouse accessibility:** 100 on `/map`, `/my-library` and `/dev/reader`.
+- 114 tests pass; lint, type check and build pass.
+
+**Problems / workarounds**
+- The automated accessibility score ran in light mode. Dark mode was checked by eye in screenshots.
+
+**Skipped:** nothing.

@@ -104,7 +104,9 @@ function declarations(colors: Record<string, string>) {
 
 // CSS for both schemes. The inline script in app/layout.tsx sets
 // data-theme="light" or "dark" on <html> before the first paint; the media
-// query is a fallback for visitors with JavaScript turned off.
+// query is a fallback for visitors with JavaScript turned off. The
+// .theme-dark class gives one element the dark scheme in either theme (used
+// for the Fractals Map's night-sky stage).
 export function buildThemeCss() {
   const light = declarations(buildScheme(false));
   const dark = declarations(buildScheme(true));
@@ -112,5 +114,6 @@ export function buildThemeCss() {
     `:root{${light}color-scheme:light;}`,
     `:root[data-theme="dark"]{${dark}color-scheme:dark;}`,
     `@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){${dark}color-scheme:dark;}}`,
+    `.theme-dark{${dark}color-scheme:dark;}`,
   ].join("\n");
 }

@@ -22,6 +22,7 @@ describe("theme scheme", () => {
     const css = buildThemeCss();
     expect(css).toContain(':root[data-theme="dark"]');
     expect(css).toContain("prefers-color-scheme: dark");
+    expect(css).toContain(".theme-dark{");
     expect(css).toContain("--md-sys-color-surface-container-high:");
   });
 });
