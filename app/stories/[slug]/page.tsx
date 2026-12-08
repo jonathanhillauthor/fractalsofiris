@@ -49,10 +49,14 @@ async function Story({
   if (html !== null && viewer.signedIn) {
     const progress = await loadOrNull(async () => ({ row: await getStoryProgress(story.id) }));
     if (progress) {
-      reading = readerState(story.id, progress.row, prepareStoryText(html).blocks, {
-        // ?from=start opens at the top, ignoring the bookmark.
-        fromStart: query.from === "start",
-      });
+      reading = {
+        ...readerState(story.id, progress.row, prepareStoryText(html).blocks, {
+          // ?from=start opens at the top, ignoring the bookmark.
+          fromStart: query.from === "start",
+        }),
+        // New on every server render: each fresh open is a new reading visit.
+        visitId: crypto.randomUUID(),
+      };
     }
   }
 

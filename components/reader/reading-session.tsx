@@ -71,6 +71,18 @@ function post(body: object, mode: "fetch" | "beacon") {
   }).catch(() => {});
 }
 
+// When the last Back/Forward happened. Next.js keeps pages you've left alive in
+// the background; coming back with Back should leave you where you were, but
+// coming back by clicking a card or link is a new visit and should jump to
+// the bookmark again.
+let lastHistoryNavigation = 0;
+if (typeof window !== "undefined") {
+  window.addEventListener("popstate", () => {
+    lastHistoryNavigation = Date.now();
+  });
+}
+const cameBackWithHistory = () => Date.now() - lastHistoryNavigation < 2000;
+
 function prefersReducedMotion() {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
@@ -249,8 +261,16 @@ export function ReadingSession({
 
   useEffect(() => {
     const l = live.current;
-    // Coming back to a page Next.js kept in the background: stay where they were.
-    if (l.opened) return;
+    if (l.opened) {
+      // Coming back with Back/Forward to a page Next.js kept in the background:
+      // stay where they were.
+      if (cameBackWithHistory()) return;
+      // Coming back by a card or link with this old visit still showing: get
+      // the latest bookmark from the server. The new render remounts this
+      // component (it's keyed on visitId), which jumps to the bookmark.
+      router.refresh();
+      return;
+    }
     // A link to a place in the page (#…) wins over the bookmark.
     if (window.location.hash) {
       l.opened = true;

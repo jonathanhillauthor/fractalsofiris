@@ -89,6 +89,7 @@ export function StoryReader({ story, html, lockedMessage, signedIn, previous, ne
           {!preview && <ReadingProgress targetId="story-text" />}
           {reading && !preview ? (
             <ReadingSession
+              key={reading.visitId}
               state={reading}
               blocks={text.blocks}
               title={story.title}

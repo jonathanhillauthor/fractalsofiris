@@ -17,6 +17,13 @@ export type ReaderState = {
   target: { index: number; kind: "manual" | "auto" } | null;
   /** Ask "Last time you read further than your bookmark. Move it?" before jumping. */
   askOnOpen: boolean;
+  /**
+   * A fresh id for each time the server renders the page. The reader is keyed
+   * on it, so opening the story again (from a card or a link) starts a new
+   * reading visit and jumps to the bookmark again, even though Next.js keeps
+   * pages you've left alive in the background (cacheComponents).
+   */
+  visitId?: string;
 };
 
 export function readerState(
