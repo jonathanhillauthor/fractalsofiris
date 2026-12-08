@@ -3,7 +3,7 @@
 // Run with `npm test`. See db-harness.ts for how Supabase is stood in for.
 import type { PGlite } from "@electric-sql/pglite";
 import { beforeAll, describe, expect, it } from "vitest";
-import { combinedSql } from "../../scripts/build-combined-sql.mjs";
+import { BUNDLES, combinedSql } from "../../scripts/build-combined-sql.mjs";
 import { readFileSync } from "node:fs";
 import { as, createUser, fails, freshDatabase, migrationFiles, readMigration } from "./db-harness";
 
@@ -280,5 +280,126 @@ describe("row-level security", () => {
       expect(Number(stats.unread_feedback)).toBe(0);
       expect(Number(stats.open_polls)).toBe(0);
     });
+  });
+});
+
+describe("reading progress (work order 4)", () => {
+  let db: PGlite;
+  let admin: { id: string };
+  let fan: { id: string };
+  let otherFan: { id: string };
+  let openStory: string;
+  let freeStory: string;
+  let draftStory: string;
+
+  async function addStory(slug: string, status: "draft" | "published", access: "everyone" | "free") {
+    const storylineId = (await db.query<{ id: string }>("select id from public.storylines")).rows[0].id;
+    const { rows } = await db.query<{ id: string }>(
+      `insert into public.stories (storyline_id, slug, title, status, access_level, published_at)
+       values ($1, $2, $2, $3, $4, case when $3 = 'published' then now() end) returning id`,
+      [storylineId, slug, status, access],
+    );
+    return rows[0].id;
+  }
+
+  // The same upsert the website sends (supabase-js upsert = insert ... on conflict do update).
+  const upsert = (who: { id: string }, storyId: string, set: string) =>
+    as(
+      db,
+      who,
+      `insert into public.story_progress as p (user_id, story_id) values ($1, $2)
+       on conflict (user_id, story_id) do update set ${set}`,
+      [who.id, storyId],
+    );
+
+  beforeAll(async () => {
+    db = await freshDatabase();
+    admin = await createUser(db, "author@example.com", { admin: true });
+    fan = await createUser(db, "fan@example.com");
+    otherFan = await createUser(db, "other@example.com");
+    openStory = await addStory("open", "published", "everyone");
+    freeStory = await addStory("free", "published", "free");
+    draftStory = await addStory("draft", "draft", "everyone");
+  });
+
+  it("visitors can't read or write any progress", async () => {
+    await fails(as(db, null, "select * from public.story_progress"));
+    await fails(
+      as(db, null, "insert into public.story_progress (user_id, story_id) values ($1, $2)", [fan.id, openStory]),
+    );
+  });
+
+  it("readers add rows for themselves, for stories they can read", async () => {
+    await as(
+      db,
+      fan,
+      `insert into public.story_progress (user_id, story_id, manual_block_index, manual_progress, manual_snippet, saved_at)
+       values ($1, $2, 4, 0.25, 'It began', now())`,
+      [fan.id, openStory],
+    );
+    await as(db, fan, "insert into public.story_progress (user_id, story_id) values ($1, $2)", [fan.id, freeStory]);
+    // Not for someone else, and not for a draft.
+    await fails(as(db, fan, "insert into public.story_progress (user_id, story_id) values ($1, $2)", [otherFan.id, openStory]));
+    await fails(as(db, fan, "insert into public.story_progress (user_id, story_id) values ($1, $2)", [fan.id, draftStory]));
+  });
+
+  it("keeps each reader's progress private, even from the admin", async () => {
+    expect(await as(db, fan, "select story_id from public.story_progress")).toHaveLength(2);
+    expect(await as(db, otherFan, "select story_id from public.story_progress")).toEqual([]);
+    expect(await as(db, admin, "select story_id from public.story_progress")).toEqual([]);
+    // Updates and deletes of someone else's rows change nothing.
+    await as(db, otherFan, "update public.story_progress set saved_at = null");
+    await as(db, admin, "delete from public.story_progress");
+    const [row] = await as<{ saved: boolean }>(
+      db,
+      fan,
+      "select saved_at is not null as saved from public.story_progress where story_id = $1",
+      [openStory],
+    );
+    expect(row.saved).toBe(true);
+  });
+
+  it("upserting the automatic position keeps the bookmark and star", async () => {
+    await upsert(fan, openStory, "auto_block_index = 12, auto_progress = 0.6, auto_snippet = 'Later on', prompt_pending = true");
+    const [row] = await as<Record<string, unknown>>(
+      db,
+      fan,
+      "select manual_block_index, auto_block_index, prompt_pending, saved_at is not null as saved from public.story_progress where story_id = $1",
+      [openStory],
+    );
+    expect(row).toEqual({ manual_block_index: 4, auto_block_index: 12, prompt_pending: true, saved: true });
+  });
+
+  it("rejects bad positions", async () => {
+    await fails(upsert(fan, openStory, "auto_progress = 1.5"));
+    // Half a position (block without progress) isn't allowed.
+    await fails(upsert(fan, openStory, "manual_progress = null"));
+    await fails(upsert(fan, openStory, "manual_block_index = -1"));
+  });
+
+  it("an un-readable story can't get a new row through an upsert either", async () => {
+    await fails(upsert(fan, draftStory, "saved_at = now()"));
+  });
+
+  it("rows go when the story is deleted", async () => {
+    await db.query("delete from public.stories where id = $1", [freeStory]);
+    expect(await as(db, fan, "select story_id from public.story_progress")).toHaveLength(1);
+  });
+
+  it("the combined file applies (twice) on a whole-site database, and is up to date", async () => {
+    const lf = (s: string) => s.replace(/\r\n/g, "\n");
+    expect(lf(readFileSync(BUNDLES.bookmarks.file, "utf8"))).toBe(lf(combinedSql(BUNDLES.bookmarks)));
+
+    const site = await freshDatabase({ upTo: FAN_ACCOUNTS });
+    await site.exec(combinedSql(BUNDLES.wholeSite));
+    await site.exec(combinedSql(BUNDLES.bookmarks));
+    await site.exec(combinedSql(BUNDLES.bookmarks));
+    const { rows } = await site.query<{ n: number }>("select count(*)::int as n from public.story_progress");
+    expect(rows[0].n).toBe(0);
+  });
+
+  it("the combined file stops with a clear message if whole-site-v1 wasn't run first", async () => {
+    const old = await freshDatabase({ upTo: FAN_ACCOUNTS });
+    expect(await fails(old.exec(combinedSql(BUNDLES.bookmarks)))).toMatch(/whole-site-v1-all\.sql first/);
   });
 });

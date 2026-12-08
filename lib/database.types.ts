@@ -182,6 +182,28 @@ export type Database = {
         "status",
         [Rel<"email_log_notification_id_fkey", "notification_id", "notifications">]
       >;
+      story_progress: Table<
+        {
+          user_id: string;
+          story_id: string;
+          manual_block_index: number | null;
+          manual_char_offset: number | null;
+          manual_snippet: string | null;
+          manual_progress: number | null;
+          manual_set_at: string | null;
+          auto_block_index: number | null;
+          auto_char_offset: number | null;
+          auto_snippet: string | null;
+          auto_progress: number | null;
+          auto_updated_at: string | null;
+          saved_at: string | null;
+          finished_at: string | null;
+          last_opened_at: string;
+          prompt_pending: boolean;
+        },
+        "user_id" | "story_id",
+        [Rel<"story_progress_story_id_fkey", "story_id", "stories">]
+      >;
     };
     Views: { [_ in never]: never };
     Functions: {
