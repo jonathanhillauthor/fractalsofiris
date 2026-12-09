@@ -9,6 +9,32 @@ import { as, createUser, fails, freshDatabase, migrationFiles, readMigration } f
 
 const FAN_ACCOUNTS = "20261205174453_fan_profiles.sql";
 
+type World = { position: number; name: string; slug: string; color: string; symbol: string };
+
+// The twelve worlds as work order 5 names them, in order.
+const REAL_WORLDS: World[] = (
+  [
+    ["Iris", "#1E4FD8"],
+    ["Voepoeph", "#7B2FBF"],
+    ["Thoethue", "#C62839"],
+    ["Ngruevm", "#D2600F"],
+    ["Zeiilesh", "#B8930A"],
+    ["Wrul", "#1F8A4C"],
+    ["Tashade", "#8BE0A4"],
+    ["Chingiide", "#FFE36B"],
+    ["Beshieth", "#FFB570"],
+    ["Thangaz", "#FF8A8A"],
+    ["Zahnod", "#C9A0FF"],
+    ["Shgoyar", "#7CC4FF"],
+  ] as const
+).map(([name, color], i) => ({
+  position: i + 1,
+  name,
+  slug: name.toLowerCase(),
+  color,
+  symbol: `planet-${name.toLowerCase()}`,
+}));
+
 describe("migrations", () => {
   it("apply in order on an empty database", async () => {
     const db = await freshDatabase();
@@ -21,6 +47,8 @@ describe("migrations", () => {
     for (const f of migrationFiles().filter((f) => f > FAN_ACCOUNTS)) await db.exec(readMigration(f));
     const { rows } = await db.query<{ n: number }>("select count(*)::int as n from public.storylines");
     expect(rows[0].n).toBe(1);
+    const worlds = await db.query<{ n: number }>("select count(*)::int as n from public.worlds");
+    expect(worlds.rows[0].n).toBe(12);
   });
 
   it("the combined file is up to date with the migrations", () => {
@@ -42,17 +70,14 @@ describe("migrations", () => {
     expect(rows[0].token).toMatch(/^[0-9a-f-]{36}$/);
   });
 
-  it("seeds 12 worlds, Storyline 1 in World 1, and the two access levels", async () => {
+  it("seeds the 12 real worlds, Storyline 1 in Iris, and the two access levels", async () => {
     const db = await freshDatabase();
-    const worlds = await db.query<{ name: string; color: string; symbol: string }>(
-      "select name, color, symbol from public.worlds order by position",
-    );
-    expect(worlds.rows[0]).toEqual({ name: "World 1", color: "#7E57C2", symbol: "star" });
-    expect(worlds.rows[11]).toEqual({ name: "World 12", color: "#546E7A", symbol: "eye" });
+    const worlds = await db.query<World>("select position, name, slug, color, symbol from public.worlds order by position");
+    expect(worlds.rows).toEqual(REAL_WORLDS);
     const storyline = await db.query<{ title: string; world: string }>(
       "select s.title, w.name as world from public.storylines s join public.worlds w on w.id = s.world_id",
     );
-    expect(storyline.rows).toEqual([{ title: "Storyline 1", world: "World 1" }]);
+    expect(storyline.rows).toEqual([{ title: "Storyline 1", world: "Iris" }]);
     const levels = await db.query<{ key: string; rank: number }>("select key, rank from public.access_levels order by rank");
     expect(levels.rows).toEqual([
       { key: "everyone", rank: 0 },
@@ -141,12 +166,12 @@ describe("row-level security", () => {
       expect(await as(db, fan, "update public.story_bodies set content = 'x' returning story_id")).toEqual([]);
       expect(await as(db, fan, "delete from public.stories returning id")).toEqual([]);
 
-      const renamed = await as(db, admin, "update public.worlds set name = 'Renamed' where slug = 'world-2' returning id");
+      const renamed = await as(db, admin, "update public.worlds set name = 'Renamed' where slug = 'voepoeph' returning id");
       expect(renamed).toHaveLength(1);
       const created = await as(
         db,
         admin,
-        "insert into public.storylines (world_id, slug, title) select id, 'second', 'Second' from public.worlds where slug = 'world-1' returning id",
+        "insert into public.storylines (world_id, slug, title) select id, 'second', 'Second' from public.worlds where slug = 'iris' returning id",
       );
       expect(created).toHaveLength(1);
     });
@@ -401,5 +426,73 @@ describe("reading progress (work order 4)", () => {
   it("the combined file stops with a clear message if whole-site-v1 wasn't run first", async () => {
     const old = await freshDatabase({ upTo: FAN_ACCOUNTS });
     expect(await fails(old.exec(combinedSql(BUNDLES.bookmarks)))).toMatch(/whole-site-v1-all\.sql first/);
+  });
+});
+
+describe("world names and icons (work order 5)", () => {
+  // A database as it was before this work order: placeholder worlds "World 1"
+  // to "World 12", with a storyline and story in World 1. To check matching by
+  // order, positions are 10, 20, ... 120, World 3 was renamed on /admin and
+  // World 5's address was changed to "iris" (Iris's new address).
+  async function oldSite() {
+    const db = await freshDatabase({ upTo: FAN_ACCOUNTS });
+    await db.exec(combinedSql(BUNDLES.wholeSite));
+    await db.exec(`
+      update public.worlds set slug = 'old-' || position;
+      update public.worlds set slug = 'world-' || position, name = 'World ' || position,
+        color = '#7E57C2', symbol = 'star', position = position * 10, description = 'Kept ' || position;
+      update public.worlds set name = 'Renamed', slug = 'renamed' where position = 30;
+      update public.worlds set slug = 'iris' where position = 50;
+      insert into public.stories (storyline_id, slug, title, status, published_at)
+        select id, 'first-story', 'First story', 'published', now() from public.storylines;
+    `);
+    return db;
+  }
+
+  const worlds = async (db: PGlite) =>
+    (await db.query<World & { description: string; updated_at: string }>(
+      "select position, name, slug, color, symbol, description, updated_at::text from public.worlds order by position",
+    )).rows;
+
+  it("the paste-in file is up to date with the migration", () => {
+    const lf = (s: string) => s.replace(/\r\n/g, "\n");
+    expect(lf(readFileSync(BUNDLES.worldNames.file, "utf8"))).toBe(lf(combinedSql(BUNDLES.worldNames)));
+  });
+
+  it("renames the worlds by order, keeps everything else, and can run twice", async () => {
+    const db = await oldSite();
+    await db.exec(combinedSql(BUNDLES.worldNames));
+    const first = await worlds(db);
+    expect(first.map(({ name, slug, color, symbol }) => ({ name, slug, color, symbol }))).toEqual(
+      REAL_WORLDS.map(({ name, slug, color, symbol }) => ({ name, slug, color, symbol })),
+    );
+    // Positions and descriptions are untouched.
+    expect(first.map((w) => w.position)).toEqual(REAL_WORLDS.map((w) => w.position * 10));
+    expect(first.map((w) => w.description)).toEqual(REAL_WORLDS.map((w) => `Kept ${w.position}`));
+    // The storyline and story from World 1 are now in Iris.
+    const story = await db.query<{ world: string; title: string }>(
+      `select w.name as world, s.title from public.stories s
+       join public.storylines l on l.id = s.storyline_id join public.worlds w on w.id = l.world_id`,
+    );
+    expect(story.rows).toEqual([{ world: "Iris", title: "First story" }]);
+
+    // A second run changes nothing (not even updated_at).
+    await db.exec(combinedSql(BUNDLES.worldNames));
+    expect(await worlds(db)).toEqual(first);
+  });
+
+  it("running whole-site-v1-all.sql again afterwards adds no worlds or storylines", async () => {
+    const db = await oldSite();
+    await db.exec(combinedSql(BUNDLES.worldNames));
+    await db.exec(combinedSql(BUNDLES.wholeSite));
+    const counts = await db.query<{ worlds: number; lines: number }>(
+      "select (select count(*)::int from public.worlds) as worlds, (select count(*)::int from public.storylines) as lines",
+    );
+    expect(counts.rows[0]).toEqual({ worlds: 12, lines: 1 });
+  });
+
+  it("stops with a clear message if whole-site-v1 wasn't run first", async () => {
+    const old = await freshDatabase({ upTo: FAN_ACCOUNTS });
+    expect(await fails(old.exec(combinedSql(BUNDLES.worldNames)))).toMatch(/whole-site-v1-all\.sql first/);
   });
 });

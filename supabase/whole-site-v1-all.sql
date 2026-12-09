@@ -156,20 +156,26 @@ create policy "Admin manages worlds"
   using ((select public.is_admin()))
   with check ((select public.is_admin()));
 
-insert into public.worlds (position, slug, name, color, symbol) values
-  (1,  'world-1',  'World 1',  '#7E57C2', 'star'),
-  (2,  'world-2',  'World 2',  '#2E9E6B', 'leaf'),
-  (3,  'world-3',  'World 3',  '#C0504D', 'flame'),
-  (4,  'world-4',  'World 4',  '#2B7BB9', 'waves'),
-  (5,  'world-5',  'World 5',  '#D4A017', 'sun'),
-  (6,  'world-6',  'World 6',  '#5C6BC0', 'moon'),
-  (7,  'world-7',  'World 7',  '#8D6E63', 'mountain'),
-  (8,  'world-8',  'World 8',  '#00897B', 'gem'),
-  (9,  'world-9',  'World 9',  '#AD1457', 'feather'),
-  (10, 'world-10', 'World 10', '#6D8B2F', 'sprout'),
-  (11, 'world-11', 'World 11', '#E07A2F', 'key'),
-  (12, 'world-12', 'World 12', '#546E7A', 'eye')
-on conflict (slug) do nothing;
+-- The twelve worlds (real names since work order 5, decision 0027). Only
+-- added to an empty table: once the worlds exist, re-running this file never
+-- adds or changes any (their names and addresses may have been edited).
+insert into public.worlds (position, slug, name, color, symbol)
+select v.position, v.slug, v.name, v.color, v.symbol
+from (values
+  (1,  'iris',      'Iris',      '#1E4FD8', 'planet-iris'),
+  (2,  'voepoeph',  'Voepoeph',  '#7B2FBF', 'planet-voepoeph'),
+  (3,  'thoethue',  'Thoethue',  '#C62839', 'planet-thoethue'),
+  (4,  'ngruevm',   'Ngruevm',   '#D2600F', 'planet-ngruevm'),
+  (5,  'zeiilesh',  'Zeiilesh',  '#B8930A', 'planet-zeiilesh'),
+  (6,  'wrul',      'Wrul',      '#1F8A4C', 'planet-wrul'),
+  (7,  'tashade',   'Tashade',   '#8BE0A4', 'planet-tashade'),
+  (8,  'chingiide', 'Chingiide', '#FFE36B', 'planet-chingiide'),
+  (9,  'beshieth',  'Beshieth',  '#FFB570', 'planet-beshieth'),
+  (10, 'thangaz',   'Thangaz',   '#FF8A8A', 'planet-thangaz'),
+  (11, 'zahnod',    'Zahnod',    '#C9A0FF', 'planet-zahnod'),
+  (12, 'shgoyar',   'Shgoyar',   '#7CC4FF', 'planet-shgoyar')
+) as v (position, slug, name, color, symbol)
+where not exists (select 1 from public.worlds);
 
 -------------------------------------------------------------------------------
 -- 4. Storylines
@@ -198,8 +204,12 @@ revoke all on table public.storylines from anon, authenticated;
 grant select on table public.storylines to anon, authenticated;
 grant insert, update, delete on table public.storylines to authenticated;
 
+-- A first storyline in the first world, only while there are no storylines.
 insert into public.storylines (world_id, position, slug, title)
-select id, 1, 'storyline-1', 'Storyline 1' from public.worlds where slug = 'world-1'
+select id, 1, 'storyline-1', 'Storyline 1' from public.worlds
+where not exists (select 1 from public.storylines)
+order by position
+limit 1
 on conflict (world_id, slug) do nothing;
 
 -------------------------------------------------------------------------------
