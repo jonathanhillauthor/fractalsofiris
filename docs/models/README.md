@@ -54,3 +54,4 @@ Files are numbered in order: `NNNN-short-name.md` (e.g. `0009-payment-provider.m
 | 0026 | [Planet icons as world symbols, through one registry and one component](0026-planet-icons-and-world-symbol.md) | Accepted |
 | 0027 | [Real world names in the database: matched by order, seed guarded, paste-in file](0027-real-world-names-in-the-database.md) | Accepted |
 | 0028 | [World frames with planet icons, contrast-aware world colours, picker and redirects](0028-world-frame-colours-and-redirects.md) | Accepted |
+| 0029 | [Iris and Shgoyar become the purple worlds](0029-iris-purple-world-colours.md) | Accepted |

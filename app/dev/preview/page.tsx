@@ -133,7 +133,7 @@ export default function PreviewPage() {
       {/* The admin symbol picker (on /admin/worlds), with sample data. */}
       <h2 className="mt-10 mb-2 type-title-large">Admin symbol picker</h2>
       <Card className="max-w-2xl p-5" data-testid="symbol-picker">
-        <SymbolPicker id="preview-symbol" defaultValue="planet-zahnod" worldName="Zahnod" color="#C9A0FF" />
+        <SymbolPicker id="preview-symbol" defaultValue="planet-zahnod" worldName="Zahnod" color="#7CC4FF" />
       </Card>
       {/* The symbol at different heights: bold files up to 64 px, detailed above. */}
       <h2 className="mt-10 mb-2 type-title-large">Symbol sizes</h2>
