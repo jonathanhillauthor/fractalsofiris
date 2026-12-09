@@ -51,3 +51,4 @@ Files are numbered in order: `NNNN-short-name.md` (e.g. `0009-payment-provider.m
 | 0023 | [Finish reading, the star, and story card icons](0023-finish-save-and-card-icons.md) | Accepted |
 | 0024 | [My Library page and navigation](0024-my-library.md) | Accepted |
 | 0025 | [Fractals Map: a placeholder with a fixed mount point, no database tables yet](0025-fractals-map-placeholder.md) | Accepted |
+| 0026 | [Planet icons as world symbols, through one registry and one component](0026-planet-icons-and-world-symbol.md) | Accepted |
