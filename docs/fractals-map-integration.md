@@ -1,5 +1,7 @@
 # Plugging the real Fractals Map in
 
+> **Update 2026-12-09: the map is switched on.** `components/map/FractalsMap.tsx` shows the separate fractal-orbital site (<https://fractal-orbital.vercel.app>, repo `jonathanhillauthor/fractal-orbital`) in an iframe with `?embed=1`. The page's own Time slider was removed because the orbital has its own play button and time bar. Options for the address (start world, year, tilt) and how the site could talk to the map later are in that repo's `docs/embedding.md`. The guide below describes how the slot was built.
+
 The Fractals Map page (`/map`) is finished except for the map itself. Today the dark "stage" shows faint placeholder orbits and "Coming soon", and the Time slider under it is switched off. This guide is for whoever writes the orbital visualiser (the moving picture of the fictional Fractals of Iris planets). It explains where the code goes and how to switch it on.
 
 ## The pieces that already exist
