@@ -15,7 +15,7 @@ import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { TopAppBar } from "@/components/ui/top-app-bar";
 import { getCurrentUser } from "@/lib/profile";
 import { avatarUrl } from "@/lib/profile-urls";
-import { Logo } from "./logo";
+import { Logo, Wordmark } from "./logo";
 import { MainNav, MainNavFallback } from "./main-nav";
 import { NAV_LINKS } from "./nav-links";
 import { NotificationsArea } from "./notifications-area";
@@ -132,9 +132,7 @@ export function SiteHeader() {
               className="flex min-w-0 items-center gap-2 rounded-full pr-1"
             >
               <Logo />
-              <span className="truncate font-serif text-[1.0625rem] leading-6 sm:text-[1.375rem] sm:leading-7">
-                Fractals of Iris
-              </span>
+              <Wordmark />
             </Link>
           </>
         }
