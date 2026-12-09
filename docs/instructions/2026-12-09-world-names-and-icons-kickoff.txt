@@ -1,0 +1,33 @@
+HOW TO START THE WORLD NAMES AND ICONS RUN (Windows, PowerShell)
+=================================================================
+
+BEFORE YOU START (about 5 minutes)
+
+1. The work order and the icons are already saved in C:\Users\batjo\dev\fractalsofiris\docs\instructions
+   (the icons are in the planet-icons folder there).
+
+2. If the bookmarks / My Library / Fractals Map run is still going, wait for it to finish first.
+   This run builds on top of it.
+
+3. Update Claude Code:
+     claude update
+
+4. Open PowerShell in your app folder (cd C:\Users\batjo\dev\fractalsofiris) and make sure your work is committed:
+     git status
+   If it lists changed files, commit them first.
+
+START THE RUN
+
+Copy and paste this whole block into PowerShell and press Enter:
+
+claude -p 'Read docs\instructions\2026-12-09-world-names-and-icons.md. That is your work order. The icon files it mentions are in docs\instructions\planet-icons. Follow it from start to finish without asking me anything. Make decisions yourself and record them as the order says. Work through every stage in order, commit after each one, keep the progress log updated, and always finish with the final report.' --permission-mode auto | Tee-Object -FilePath world-names-and-icons-run.txt
+
+To check on it while it runs, open docs\reports\2026-12-09-world-names-and-icons-progress.md.
+
+AFTER IT FINISHES
+
+Open docs\reports\2026-12-09-world-names-and-icons-report.md and follow its setup steps.
+The first step is pasting supabase\world-names-and-icons.sql into the Supabase SQL editor and running it.
+Then run  npm run dev  and look at the Library page.
+To ask questions or have it continue, run:
+  claude --continue
