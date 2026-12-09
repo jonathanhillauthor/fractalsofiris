@@ -45,7 +45,9 @@ export function WorldSymbol({
     return (
       // A plain <img> rather than next/image: the files are already made at the
       // sizes needed (64–512 px), so there is nothing left to optimise, and
-      // srcset with `sizes` lets the browser pick the sharp one.
+      // srcset with `sizes` lets the browser pick the sharp one. Lazy: icons
+      // further down long lists (My Library) load as they come near the screen;
+      // width and height are fixed, so nothing jumps when they arrive.
       // eslint-disable-next-line @next/next/no-img-element
       <img
         src={src}
@@ -56,6 +58,7 @@ export function WorldSymbol({
         alt={alt}
         draggable={false}
         decoding="async"
+        loading="lazy"
         style={{ ...style, width, height }}
         className={cn("inline-block shrink-0 object-contain select-none", className)}
       />

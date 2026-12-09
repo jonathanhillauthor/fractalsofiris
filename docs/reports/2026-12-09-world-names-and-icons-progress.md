@@ -65,3 +65,31 @@ Work order: [2026-12-09-world-names-and-icons.md](../instructions/2026-12-09-wor
 
 **Problems / workarounds**
 - Git Bash turns an argument like `/dev/preview` into a Windows path, so my screenshot helper takes paths without the leading slash.
+
+## Stage 4: Contrast and polish
+
+**Checked in Chrome** (development server, 360 px and 1280 px, light and dark):
+- **All twelve frames** (`/dev/preview`, "All twelve frames"):
+  - The oval sits in a clean break in the top lines.
+  - In the light theme the pale frames (Tashade, Chingiide, Beshieth, Thangaz, Zahnod, Shgoyar, and Zeiilesh's gold) have their thin darker outline and are clearly visible.
+  - In the dark theme Iris, Voepoeph and Thoethue get a lighter outline and the pale ones need none.
+- **World bar:** icons at 44 px, undistorted. The current world (light green background, border in the world's ink) is readable in both themes. "Coming soon" worlds stay dimmed. At 360 px the bar scrolls sideways as before, with no page overflow.
+- **Story cards** at 360 px dark: badge, bookmark and star icons, progress bar and the greyed-out locked card all look right.
+- **Story page header** (`/dev/reader?from=start`, Chingiide yellow on purpose): 72 px detailed icon in the frame, readable at both widths and themes. The bookmark ribbon is drawn in the yellow darkened to olive, which reads well on white.
+- **World and storyline page headers** with your current hosted data (still World 1–12 with line icons). I turned the redirects off for this check only and put them back after. Layout is fine at both widths and themes. The headers use 96 px (world) and 72 px (storyline) symbols.
+- **Admin picker** (in `/dev/preview`): checked at 360 light and 1280 dark, with the keyboard.
+- **Sharpness:** the browser's chosen file was read back for every icon on the page.
+  - At normal screens: bold `-64.png` at 24–64 px, detailed `-256.png` at 72–160 px.
+  - At 2× (phone-like) screens: bold `-128.png` at 44–48 px.
+  - Every icon was drawn at exactly height × 10/13 (e.g. 37×48, 74×96), so nothing is stretched.
+- **Contrast** (tests in `lib/worlds/worlds.test.ts`, decision 0028):
+  - Black or white text on a world colour is now chosen by real contrast. Every world gets at least 4.8:1. The old rule put white on Ngruevm (3.9:1) and Wrul (4.4:1).
+  - Lines and icons in `world-ink` reach 4.5:1 on every surface in both themes.
+  - The frame outline appears exactly for colours under 3:1.
+
+**Polish**
+- Planet images are `loading="lazy"`, so long lists (My Library) load icons as they scroll into view. Size is fixed, so nothing jumps.
+
+**Not checked:** the admin pages and the signed-in views themselves, because there's no admin sign-in available to me. The admin pieces were checked through `/dev/preview` (picker) and the type checker. The world page with the **real** names can only be seen once the SQL has been run, and the report explains how.
+
+Lint, types, tests (134) and build pass.
