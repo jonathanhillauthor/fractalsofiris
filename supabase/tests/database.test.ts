@@ -15,6 +15,16 @@ type World = { position: number; name: string; slug: string; color: string; symb
 // The twelve worlds as work order 5 names them, in order (lib/worlds/defaults.ts).
 const REAL_WORLDS: World[] = DEFAULT_WORLDS;
 
+// The colours work order 5 gave them, before 20261209200000 swapped the blue
+// and purple pairs (Iris and Shgoyar became the purple worlds).
+const WORK_ORDER_5_COLOURS: Record<string, string> = {
+  iris: "#1E4FD8",
+  voepoeph: "#7B2FBF",
+  zahnod: "#C9A0FF",
+  shgoyar: "#7CC4FF",
+};
+const WORK_ORDER_5_WORLDS: World[] = REAL_WORLDS.map((w) => ({ ...w, color: WORK_ORDER_5_COLOURS[w.slug] ?? w.color }));
+
 describe("migrations", () => {
   it("apply in order on an empty database", async () => {
     const db = await freshDatabase();
@@ -444,7 +454,7 @@ describe("world names and icons (work order 5)", () => {
     await db.exec(combinedSql(BUNDLES.worldNames));
     const first = await worlds(db);
     expect(first.map(({ name, slug, color, symbol }) => ({ name, slug, color, symbol }))).toEqual(
-      REAL_WORLDS.map(({ name, slug, color, symbol }) => ({ name, slug, color, symbol })),
+      WORK_ORDER_5_WORLDS.map(({ name, slug, color, symbol }) => ({ name, slug, color, symbol })),
     );
     // Positions and descriptions are untouched.
     expect(first.map((w) => w.position)).toEqual(REAL_WORLDS.map((w) => w.position * 10));
@@ -474,5 +484,43 @@ describe("world names and icons (work order 5)", () => {
   it("stops with a clear message if whole-site-v1 wasn't run first", async () => {
     const old = await freshDatabase({ upTo: FAN_ACCOUNTS });
     expect(await fails(old.exec(combinedSql(BUNDLES.worldNames)))).toMatch(/whole-site-v1-all\.sql first/);
+  });
+});
+
+describe("Iris and Shgoyar become the purple worlds", () => {
+  const colours = async (db: PGlite) =>
+    (await db.query<{ slug: string; color: string; description: string; updated_at: string }>(
+      "select slug, color, description, updated_at::text from public.worlds order by position",
+    )).rows;
+
+  it("the paste-in file is up to date with the migration", () => {
+    const lf = (s: string) => s.replace(/\r\n/g, "\n");
+    expect(lf(readFileSync(BUNDLES.worldColours.file, "utf8"))).toBe(lf(combinedSql(BUNDLES.worldColours)));
+  });
+
+  it("swaps the blue and purple colours, keeps everything else, and can run twice", async () => {
+    const db = await freshDatabase({ upTo: FAN_ACCOUNTS });
+    await db.exec(combinedSql(BUNDLES.wholeSite));
+    await db.exec(combinedSql(BUNDLES.worldNames));
+    await db.exec("update public.worlds set description = 'Kept ' || position");
+    const before = await colours(db);
+    expect(before.map((w) => w.color)).toEqual(WORK_ORDER_5_WORLDS.map((w) => w.color));
+
+    await db.exec(combinedSql(BUNDLES.worldColours));
+    const after = await colours(db);
+    expect(after.map((w) => w.color)).toEqual(REAL_WORLDS.map((w) => w.color));
+    expect(after.map((w) => w.description)).toEqual(before.map((w) => w.description));
+    // The other eight worlds weren't touched at all.
+    const swapped = ["iris", "voepoeph", "zahnod", "shgoyar"];
+    expect(after.filter((w) => !swapped.includes(w.slug))).toEqual(before.filter((w) => !swapped.includes(w.slug)));
+
+    // A second run changes nothing (not even updated_at).
+    await db.exec(combinedSql(BUNDLES.worldColours));
+    expect(await colours(db)).toEqual(after);
+  });
+
+  it("stops with a clear message if the world names weren't set first", async () => {
+    const db = await freshDatabase({ upTo: FAN_ACCOUNTS });
+    expect(await fails(db.exec(combinedSql(BUNDLES.worldColours)))).toMatch(/world-names-and-icons\.sql first/);
   });
 });

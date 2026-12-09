@@ -4,7 +4,8 @@
 //   - the redirects from the old /library/world-N addresses (next.config.ts),
 //   - sample data on the development preview pages,
 //   - tests.
-// It must match the seed and the migration in supabase/migrations.
+// It must match the seed and the migrations in supabase/migrations (the colours
+// as of 20261209200000_world_colours_purple_iris.sql).
 // No imports here: next.config.ts loads this file.
 
 export type DefaultWorld = {
@@ -16,8 +17,8 @@ export type DefaultWorld = {
 };
 
 const LIST: [name: string, color: string][] = [
-  ["Iris", "#1E4FD8"],
-  ["Voepoeph", "#7B2FBF"],
+  ["Iris", "#7B2FBF"],
+  ["Voepoeph", "#1E4FD8"],
   ["Thoethue", "#C62839"],
   ["Ngruevm", "#D2600F"],
   ["Zeiilesh", "#B8930A"],
@@ -26,8 +27,8 @@ const LIST: [name: string, color: string][] = [
   ["Chingiide", "#FFE36B"],
   ["Beshieth", "#FFB570"],
   ["Thangaz", "#FF8A8A"],
-  ["Zahnod", "#C9A0FF"],
-  ["Shgoyar", "#7CC4FF"],
+  ["Zahnod", "#7CC4FF"],
+  ["Shgoyar", "#C9A0FF"],
 ];
 
 export const DEFAULT_WORLDS: DefaultWorld[] = LIST.map(([name, color], i) => ({
