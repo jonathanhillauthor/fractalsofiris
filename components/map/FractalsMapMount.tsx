@@ -32,7 +32,9 @@ export function FractalsMapMount({ planets }: { planets: MapPlanet[] }) {
     <div
       id={MAP_ROOT_ID}
       // theme-dark: the dark colour scheme in either theme, for a night-sky stage.
-      className="theme-dark relative min-h-[60vh] w-full overflow-hidden rounded-lg bg-surface-container-lowest text-on-surface shadow-e1 aspect-[3/4] sm:aspect-video"
+      // flex-1: fills the space the map page leaves below its heading; min-h-60
+      // keeps it usable on very short screens (phones held sideways).
+      className="theme-dark relative min-h-60 w-full flex-1 overflow-hidden rounded-lg bg-surface-container-lowest text-on-surface shadow-e1"
       style={{ containerType: "size" }}
     >
       <FractalsMap planets={planets} time={time} onTimeChange={setTime} onSelectPlanet={setSelected} />

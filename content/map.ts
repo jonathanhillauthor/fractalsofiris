@@ -3,7 +3,7 @@
 export const MAP_PAGE = {
   title: "Fractals Map",
   description:
-    "The twelve worlds of the Fractal System, moving on their orbits around Iris. Press play or drag the time bar to watch the years pass and see when worlds meet, and tap a world to see its orbit and read its stories.",
+    "The twelve worlds of the Fractal System, turning around Iris. Press play to watch the years pass, and tap a world to see when it meets the others and to read its stories.",
 };
 
 export const MAP_TEASER = {
