@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
-import { WorldSymbol } from "@/components/world/WorldFrame";
+import { WorldSymbol } from "@/components/world/WorldSymbol";
 import { cn } from "@/lib/cn";
 
 export type WorldBarItem = {
@@ -24,7 +24,7 @@ export function WorldBar({ worlds, currentSlug }: { worlds: WorldBarItem[]; curr
           const current = world.slug === currentSlug;
           const inner = (
             <>
-              <WorldSymbol color={world.color} symbol={world.symbol} size={32} />
+              <WorldSymbol symbol={world.symbol} height={44} name={world.name} decorative color={world.color} />
               <span className="flex flex-col leading-tight">
                 <span className="type-label-large whitespace-nowrap">{world.name}</span>
                 {!world.hasPublished && (
@@ -34,7 +34,7 @@ export function WorldBar({ worlds, currentSlug }: { worlds: WorldBarItem[]; curr
             </>
           );
           const base =
-            "flex h-14 items-center gap-2 rounded-full border py-1 pr-4 pl-1 transition-colors";
+            "flex h-14 items-center gap-2 rounded-full border py-1 pr-4 pl-2.5 transition-colors";
           return (
             <li key={world.id} style={{ "--world": world.color } as CSSProperties} className="shrink-0">
               {world.clickable ? (

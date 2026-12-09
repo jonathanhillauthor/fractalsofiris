@@ -82,13 +82,30 @@
   --color-scrim: var(--md-sys-color-scrim);
   /*
    * A story world's own colour, set per element with style={{"--world": hex}}.
-   * world: the exact colour (fills). world-ink: nudged towards the text colour
-   * so lines, icons and text in it stay visible on light and dark backgrounds.
+   * See decision 0028. The --world-* limits come from lib/theme/scheme.ts
+   * (worldColorVars), worked out from the theme's real surface colours.
+   *
+   * world: the exact colour (fills, and the world frame's border, which must
+   *   match the planet icon's ring).
+   * world-ink: the same hue and colourfulness, with its lightness clamped so
+   *   lines, icons and text in it reach 4.5:1 on the surfaces: pale colours
+   *   get darker in the light theme, dark ones lighter in the dark theme.
+   *   Colours already inside the range are unchanged.
+   * world-edge: world-ink, but only visible when the exact colour is under
+   *   3:1 on the surfaces (otherwise fully transparent). Used as a thin
+   *   outline around world frame borders.
+   * on-world: black or white text on the exact colour, whichever has the
+   *   higher WCAG contrast (they're equal at L* 49.4; lib/worlds/contrast.ts).
    */
   --color-world: var(--world, var(--md-sys-color-primary));
-  --color-world-ink: color-mix(in oklab, var(--world, var(--md-sys-color-primary)) 72%, var(--md-sys-color-on-surface));
-  /* Black or white, whichever reads better on the world colour (lightness test). */
-  --color-on-world: lch(from var(--world, var(--md-sys-color-primary)) calc((62 - l) * infinity) 0 0);
+  --color-world-ink: lch(
+    from var(--world, var(--md-sys-color-primary)) clamp(var(--world-ink-min-l, 0), l, var(--world-ink-max-l, 100)) c h
+  );
+  --color-world-edge: lch(
+    from var(--world, var(--md-sys-color-primary)) clamp(var(--world-ink-min-l, 0), l, var(--world-ink-max-l, 100)) c h /
+      clamp(0, calc((l - var(--world-edge-from, 100)) * var(--world-edge-dir, 1) * 1000), 0.7)
+  );
+  --color-on-world: lch(from var(--world, var(--md-sys-color-primary)) calc((49.4 - l) * 1000) 0 0);
 }
 
 :root {

@@ -8,7 +8,7 @@ import { WorldBar } from "@/components/library/world-bar";
 import { LoadingCards } from "@/components/site/loading";
 import { Page } from "@/components/site/page";
 import { SetupNeeded } from "@/components/site/setup-needed";
-import { WorldSymbol } from "@/components/world/WorldFrame";
+import { WorldSymbol } from "@/components/world/WorldSymbol";
 import { loadOrNull } from "@/lib/data/errors";
 import { getLibrary } from "@/lib/data/library";
 
@@ -35,7 +35,7 @@ async function WorldView({ params }: { params: PageProps<"/library/[world]">["pa
       <WorldBar worlds={library.worlds} currentSlug={world.slug} />
       <Breadcrumbs items={[{ label: "Story Library", href: "/library" }, { label: world.name }]} />
       <div className="mb-8 flex items-center gap-4">
-        <WorldSymbol color={world.color} symbol={world.symbol} size={56} />
+        <WorldSymbol symbol={world.symbol} height={96} name={world.name} decorative color={world.color} />
         <div>
           <h2 className="type-headline-large">{world.name}</h2>
           {world.description && <p className="mt-1 type-body-large text-on-surface-variant">{world.description}</p>}

@@ -6,6 +6,7 @@ import { WorldBar } from "@/components/library/world-bar";
 import { LoadingCards } from "@/components/site/loading";
 import { Page } from "@/components/site/page";
 import { SetupNeeded } from "@/components/site/setup-needed";
+import { WorldSymbol } from "@/components/world/WorldSymbol";
 import { loadOrNull } from "@/lib/data/errors";
 import { getLibrary } from "@/lib/data/library";
 
@@ -42,8 +43,14 @@ async function StorylineView({ params }: { params: Params }) {
           { label: line.title },
         ]}
       />
-      <h2 className="mb-2 type-headline-large">{line.title}</h2>
-      {line.description && <p className="mb-6 type-body-large text-on-surface-variant">{line.description}</p>}
+      <div className="mb-6 flex items-center gap-4">
+        <WorldSymbol symbol={world.symbol} height={72} name={world.name} decorative color={world.color} />
+        <div>
+          <p className="type-label-large text-on-surface-variant">{world.name}</p>
+          <h2 className="type-headline-large">{line.title}</h2>
+          {line.description && <p className="mt-1 type-body-large text-on-surface-variant">{line.description}</p>}
+        </div>
+      </div>
       <div className="mt-6">
         <StoryList stories={library.storiesIn(line.id)} levels={library.levels} viewer={library.viewer} />
       </div>

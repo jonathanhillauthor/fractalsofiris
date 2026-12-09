@@ -6,9 +6,9 @@ export type MapPlanet = {
   /** Stable id, e.g. "iris-prime". */
   id: string;
   name: string;
-  /** A hex colour such as "#7E57C2" (often the matching world's colour). */
+  /** A hex colour such as "#1E4FD8" (often the matching world's colour). */
   colour: string;
-  /** An icon key from lib/world-symbols.ts, e.g. "star". */
+  /** A symbol key from lib/worlds/symbols.ts, e.g. "planet-iris". Draw it with components/world/WorldSymbol.tsx. */
   symbol: string;
   /** Link to the existing worlds table (worlds.id), when the planet is a story world. */
   worldId?: string;

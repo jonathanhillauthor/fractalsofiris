@@ -66,7 +66,7 @@ async function Reader({ searchParams }: { searchParams: PageProps<"/dev/reader">
         summary: "A ship lands where nothing has landed for a hundred years.",
         word_count: 3400,
         status: "published",
-        world: { slug: "world-1", name: "World 1", color: "#7E57C2", symbol: "star" },
+        world: { slug: "chingiide", name: "Chingiide", color: "#FFE36B", symbol: "planet-chingiide" },
         storyline: { slug: "storyline-1", title: "Storyline 1" },
       }}
       html={SAMPLE_HTML}

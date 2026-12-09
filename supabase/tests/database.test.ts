@@ -5,35 +5,15 @@ import type { PGlite } from "@electric-sql/pglite";
 import { beforeAll, describe, expect, it } from "vitest";
 import { BUNDLES, combinedSql } from "../../scripts/build-combined-sql.mjs";
 import { readFileSync } from "node:fs";
+import { DEFAULT_WORLDS } from "../../lib/worlds/defaults";
 import { as, createUser, fails, freshDatabase, migrationFiles, readMigration } from "./db-harness";
 
 const FAN_ACCOUNTS = "20261205174453_fan_profiles.sql";
 
 type World = { position: number; name: string; slug: string; color: string; symbol: string };
 
-// The twelve worlds as work order 5 names them, in order.
-const REAL_WORLDS: World[] = (
-  [
-    ["Iris", "#1E4FD8"],
-    ["Voepoeph", "#7B2FBF"],
-    ["Thoethue", "#C62839"],
-    ["Ngruevm", "#D2600F"],
-    ["Zeiilesh", "#B8930A"],
-    ["Wrul", "#1F8A4C"],
-    ["Tashade", "#8BE0A4"],
-    ["Chingiide", "#FFE36B"],
-    ["Beshieth", "#FFB570"],
-    ["Thangaz", "#FF8A8A"],
-    ["Zahnod", "#C9A0FF"],
-    ["Shgoyar", "#7CC4FF"],
-  ] as const
-).map(([name, color], i) => ({
-  position: i + 1,
-  name,
-  slug: name.toLowerCase(),
-  color,
-  symbol: `planet-${name.toLowerCase()}`,
-}));
+// The twelve worlds as work order 5 names them, in order (lib/worlds/defaults.ts).
+const REAL_WORLDS: World[] = DEFAULT_WORLDS;
 
 describe("migrations", () => {
   it("apply in order on an empty database", async () => {

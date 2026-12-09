@@ -8,7 +8,7 @@ import { LoadingCards } from "@/components/site/loading";
 import { SetupNeeded } from "@/components/site/setup-needed";
 import { LinkButton } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { WorldSymbol } from "@/components/world/WorldFrame";
+import { WorldSymbol } from "@/components/world/WorldSymbol";
 import { cn } from "@/lib/cn";
 import { pageCountLabel } from "@/lib/config";
 import { loadOrNull } from "@/lib/data/errors";
@@ -40,7 +40,7 @@ async function StoryTable() {
           return (
             <section key={line.id} aria-labelledby={`line-${line.id}`}>
               <h2 id={`line-${line.id}`} className="mb-3 flex items-center gap-2 type-title-large">
-                <WorldSymbol color={world.color} symbol={world.symbol} size={24} />
+                <WorldSymbol symbol={world.symbol} height={32} name={world.name} decorative color={world.color} />
                 {world.name} · {line.title}
               </h2>
               <Card>

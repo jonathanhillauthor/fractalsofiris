@@ -7,7 +7,7 @@ import { LoadingCards } from "@/components/site/loading";
 import { SetupNeeded } from "@/components/site/setup-needed";
 import { Card } from "@/components/ui/card";
 import { Select, TextField } from "@/components/ui/text-field";
-import { WorldSymbol } from "@/components/world/WorldFrame";
+import { WorldSymbol } from "@/components/world/WorldSymbol";
 import { loadOrNull } from "@/lib/data/errors";
 import { getLibrary } from "@/lib/data/library";
 import { createStoryline, deleteStoryline, moveStoryline, updateStoryline } from "./actions";
@@ -45,7 +45,7 @@ async function Storylines() {
           return (
             <section key={world.id} aria-labelledby={`world-${world.id}`}>
               <h2 id={`world-${world.id}`} className="mb-3 flex items-center gap-2 type-title-large">
-                <WorldSymbol color={world.color} symbol={world.symbol} size={32} /> {world.name}
+                <WorldSymbol symbol={world.symbol} height={40} name={world.name} decorative color={world.color} /> {world.name}
               </h2>
               <ul className="flex flex-col gap-3">
                 {lines.map((line, i) => {

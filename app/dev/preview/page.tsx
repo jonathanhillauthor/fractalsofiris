@@ -12,13 +12,16 @@ import { FeaturedExcerpts } from "@/components/home/featured-excerpts";
 import { StoryEditor } from "@/components/admin/story-editor";
 import { PollCard } from "@/components/polls/poll-card";
 import { NotificationCenter } from "@/components/notifications/notification-center";
+import { WorldSymbol } from "@/components/world/WorldSymbol";
+import { SymbolPicker } from "@/app/admin/worlds/symbol-picker";
 import { buildPollViews } from "@/lib/polls";
+import { DEFAULT_WORLDS } from "@/lib/worlds/defaults";
 
 const SAMPLE_POLL = buildPollViews(
   [{ id: "p1", question: "Which world should the next story visit?", status: "open", opened_at: "2026-12-01T10:00:00Z", closed_at: null, created_at: "", updated_at: "" }],
   [
-    { id: "a", poll_id: "p1", label: "World 1", position: 0 },
-    { id: "b", poll_id: "p1", label: "World 5", position: 1 },
+    { id: "a", poll_id: "p1", label: "Iris", position: 0 },
+    { id: "b", poll_id: "p1", label: "Zeiilesh", position: 1 },
     { id: "c", poll_id: "p1", label: "Somewhere new", position: 2 },
   ],
   [{ poll_id: "p1", option_id: "a", votes: 4 }, { poll_id: "p1", option_id: "b", votes: 7 }, { poll_id: "p1", option_id: "c", votes: 1 }],
@@ -27,27 +30,14 @@ const SAMPLE_POLL = buildPollViews(
 
 // DEVELOPMENT ONLY: shows the site's components with made-up data, so the
 // look can be checked without a database. Returns 404 on the live site.
-const WORLDS = [
-  ["World 1", "#7E57C2", "star"],
-  ["World 2", "#2E9E6B", "leaf"],
-  ["World 3", "#C0504D", "flame"],
-  ["World 4", "#2B7BB9", "waves"],
-  ["World 5", "#D4A017", "sun"],
-  ["World 6", "#5C6BC0", "moon"],
-  ["World 7", "#8D6E63", "mountain"],
-  ["World 8", "#00897B", "gem"],
-  ["World 9", "#AD1457", "feather"],
-  ["World 10", "#6D8B2F", "sprout"],
-  ["World 11", "#E07A2F", "key"],
-  ["World 12", "#546E7A", "eye"],
-].map(([name, color, symbol], i) => ({
+const WORLDS = DEFAULT_WORLDS.map(({ name, slug, color, symbol }, i) => ({
   id: String(i),
-  slug: `world-${i + 1}`,
+  slug,
   name,
   color,
   symbol,
-  hasPublished: i === 0 || i === 4,
-  clickable: i === 0 || i === 4,
+  hasPublished: i === 0 || i === 4 || i === 7,
+  clickable: i === 0 || i === 4 || i === 7,
 }));
 
 const SAMPLE_TEXT = `<h2>One</h2><p>The door had been painted shut for as long as anyone in the house could remember, which was not, Mara reflected, very long at all. <em>Seven years</em>, perhaps. Long enough for the paint to crack.</p><p>She put her palm flat against it. It was <strong>warm</strong>.</p><hr><p>In the morning the door was open, and the hallway beyond it went on further than the house did.</p>`;
@@ -81,7 +71,7 @@ export default function PreviewPage() {
         <PollCard poll={{ ...SAMPLE_POLL, myVote: "b", status: "closed" }} signedIn />
       </div>
       <div className="mt-10" />
-      <WorldBar worlds={WORLDS} currentSlug="world-1" />
+      <WorldBar worlds={WORLDS} currentSlug="iris" />
       <div className="grid gap-6 md:grid-cols-2">
         <StoryCard
           slug="the-first-door"
@@ -130,6 +120,34 @@ export default function PreviewPage() {
           reading={{ saved: false, bookmarked: false, finished: true, progress: null }}
         />
         <StorylineCard href="#" title="Storyline 1" description="Where it all begins." storyCount={3} world={w1} />
+      </div>
+      {/* Every world's frame, to check colours and icons in both themes. */}
+      <h2 className="mt-10 mb-2 type-title-large">All twelve frames</h2>
+      <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3" data-testid="all-frames">
+        {WORLDS.map((w) => (
+          <li key={w.slug}>
+            <StorylineCard href="#" title={`${w.name} storyline`} description={w.color} storyCount={1} world={w} />
+          </li>
+        ))}
+      </ul>
+      {/* The admin symbol picker (on /admin/worlds), with sample data. */}
+      <h2 className="mt-10 mb-2 type-title-large">Admin symbol picker</h2>
+      <Card className="max-w-2xl p-5" data-testid="symbol-picker">
+        <SymbolPicker id="preview-symbol" defaultValue="planet-zahnod" worldName="Zahnod" color="#C9A0FF" />
+      </Card>
+      {/* The symbol at different heights: bold files up to 64 px, detailed above. */}
+      <h2 className="mt-10 mb-2 type-title-large">Symbol sizes</h2>
+      <div className="flex flex-wrap items-end gap-4" data-testid="symbol-sizes">
+        {[24, 32, 44, 48, 64, 72, 96, 160].map((h) => (
+          <figure key={h} className="flex flex-col items-center gap-1">
+            <WorldSymbol symbol="planet-chingiide" height={h} name="Chingiide" />
+            <figcaption className="type-label-small text-on-surface-variant">{h}px</figcaption>
+          </figure>
+        ))}
+        <figure className="flex flex-col items-center gap-1">
+          <WorldSymbol symbol="star" height={48} name="Old star" color="#7E57C2" />
+          <figcaption className="type-label-small text-on-surface-variant">old icon</figcaption>
+        </figure>
       </div>
       <Card className="mt-10 flex flex-col gap-4 p-6">
         <div className="flex flex-wrap gap-2">

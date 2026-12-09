@@ -9,6 +9,6 @@ describe("slugify", () => {
   });
 
   it("always matches the pattern the database checks", () => {
-    for (const s of ["A--B", "-x-", "World 12", "Chapter 1: The End"]) expect(slugify(s)).toMatch(SLUG_PATTERN);
+    for (const s of ["A--B", "-x-", "Story 12", "Chapter 1: The End"]) expect(slugify(s)).toMatch(SLUG_PATTERN);
   });
 });

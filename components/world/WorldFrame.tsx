@@ -1,19 +1,24 @@
 import type { CSSProperties, ReactNode } from "react";
+import { WorldSymbol } from "@/components/world/WorldSymbol";
 import { cn } from "@/lib/cn";
-import { SymbolIcon } from "@/lib/world-symbols";
+import { planetWidth } from "@/lib/worlds/symbols";
 
 // The "fancy" border used for storyline and story cards: a double line in the
 // world's colour, small diamond ornaments at the corners, and the world's
-// symbol in a round badge set into the middle of the top edge.
+// symbol (the portrait planet icon) set into the middle of the top edge, with
+// the lines broken behind it.
 //
 // Everything about the look lives in this one file, so it can be redesigned
-// in one place. The colour comes from the database (worlds.color); `world-ink`
-// is that colour nudged towards the text colour so it stays visible in both
-// light and dark mode (see app/globals.css).
+// in one place. The colour comes from the database (worlds.color). The outer
+// line and corners use the EXACT colour, so they match the ring of the planet
+// icon. Pale colours in the light theme (and dark ones in the dark theme) get
+// a thin outline in `world-edge`, which is transparent for every other colour
+// (see app/globals.css and decision 0028).
 export function WorldFrame({
   color,
   symbol,
   symbolLabel,
+  symbolHeight = 48,
   muted = false,
   className,
   contentClassName,
@@ -21,65 +26,56 @@ export function WorldFrame({
 }: {
   color: string;
   symbol: string;
-  /** Screen-reader name for the badge, e.g. the world's name. Omit if the name is shown nearby. */
+  /** The world's name, for the symbol's alt text. Omit if the name is shown nearby. */
   symbolLabel?: string;
+  /** How tall the symbol is, in CSS px. 48 on cards; larger for page headers. */
+  symbolHeight?: number;
   /** Greyed-out look, e.g. for a locked story. */
   muted?: boolean;
   className?: string;
   contentClassName?: string;
   children: ReactNode;
 }) {
-  const corner = "absolute size-2.5 rotate-45 border-2 border-world-ink bg-surface-container-low";
+  const half = Math.round(symbolHeight / 2);
+  // The gap in the top lines: a little wider than the oval.
+  const gap = planetWidth(symbolHeight) + 14;
+  const edge = "ring-1 ring-world-edge";
+  const corner = cn("absolute size-2.5 rotate-45 border-2 border-world bg-surface-container-low", edge);
   return (
     <div
-      style={{ "--world": color } as CSSProperties}
-      className={cn("relative mt-5 rounded-md bg-surface-container-low", muted && "grayscale-[85%]", className)}
+      style={{ "--world": color, marginTop: half } as CSSProperties}
+      className={cn("relative rounded-md bg-surface-container-low", muted && "grayscale-[85%]", className)}
     >
-      {/* Outer and inner lines */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-md border-2 border-world-ink" />
+      {/* Outer line (exact colour, with an outline only when it's too faint) and inner line */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-[5px] rounded-sm border border-world-ink/60"
+        className={cn("pointer-events-none absolute inset-0 rounded-md border-2 border-world inset-ring-1 inset-ring-world-edge", edge)}
       />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-[5px] rounded-sm border border-world-ink/60" />
       {/* Corner ornaments */}
       <span aria-hidden="true" className={cn(corner, "-top-[4px] -left-[4px]")} />
       <span aria-hidden="true" className={cn(corner, "-top-[4px] -right-[4px]")} />
       <span aria-hidden="true" className={cn(corner, "-bottom-[4px] -left-[4px]")} />
       <span aria-hidden="true" className={cn(corner, "-right-[4px] -bottom-[4px]")} />
-      {/* Symbol badge breaking the top edge */}
+      {/* The break in the top lines behind the symbol */}
       <span
-        role={symbolLabel ? "img" : undefined}
-        aria-label={symbolLabel}
-        aria-hidden={symbolLabel ? undefined : "true"}
-        className="absolute -top-5 left-1/2 flex size-10 -translate-x-1/2 items-center justify-center rounded-full border-2 border-world-ink bg-surface-container-low text-world-ink ring-4 ring-surface-container-low"
-      >
-        <SymbolIcon symbol={symbol} size={20} />
-      </span>
-      <div className={cn("relative px-5 pt-8 pb-5 sm:px-6", contentClassName)}>{children}</div>
+        aria-hidden="true"
+        style={{ width: gap }}
+        className="pointer-events-none absolute -top-px left-1/2 h-[9px] -translate-x-1/2 bg-surface-container-low"
+      />
+      {/* The symbol itself, centred on the top edge. No background: the icon has its own ring. */}
+      <WorldSymbol
+        symbol={symbol}
+        height={symbolHeight}
+        name={symbolLabel ?? ""}
+        decorative={!symbolLabel}
+        color={color}
+        style={{ top: -half }}
+        className="absolute left-1/2 -translate-x-1/2"
+      />
+      <div style={{ paddingTop: half + 12 }} className={cn("relative px-5 pb-5 sm:px-6", contentClassName)}>
+        {children}
+      </div>
     </div>
-  );
-}
-
-// The world's symbol on its own, in a filled circle of the world's colour.
-export function WorldSymbol({
-  color,
-  symbol,
-  size = 32,
-  className,
-}: {
-  color: string;
-  symbol: string;
-  size?: 24 | 32 | 40 | 56;
-  className?: string;
-}) {
-  const box = { 24: "size-6", 32: "size-8", 40: "size-10", 56: "size-14" }[size];
-  return (
-    <span
-      aria-hidden="true"
-      style={{ "--world": color } as CSSProperties}
-      className={cn("inline-flex shrink-0 items-center justify-center rounded-full bg-world text-on-world", box, className)}
-    >
-      <SymbolIcon symbol={symbol} size={Math.round(size * 0.55)} />
-    </span>
   );
 }

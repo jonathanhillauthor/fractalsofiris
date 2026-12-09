@@ -39,3 +39,29 @@ Work order: [2026-12-09-world-names-and-icons.md](../instructions/2026-12-09-wor
 
 **Problems**
 - My first version used the same short name for a loop variable and a table alias, and PostgreSQL mixed them up. The new tests caught it and it's fixed.
+
+## Stage 3: Use it everywhere
+
+**Done**
+- **Every symbol now goes through `components/world/WorldSymbol.tsx`.** The old `lib/world-symbols.ts`, `SymbolIcon` and the round `WorldSymbol` in `WorldFrame.tsx` are removed. A search finds no other symbol drawing.
+  - World bar: 44 px, bold. Dimmed "coming soon" worlds keep their dimmed look.
+  - World page header: 96 px, detailed.
+  - Storyline page: new header with the symbol (72 px, detailed) and the world name above the title.
+  - Story page: the frame's badge at 72 px, detailed, alt "Iris symbol" etc.
+  - Story cards, storyline cards, Home's excerpts, My Library: through `WorldFrame` at 48 px, bold.
+  - Admin worlds: 56 px in each card heading, plus the new picker. Admin storylines: 40 px. Admin stories: 32 px.
+  - Fractals Map placeholder: draws no symbols, so nothing to change. The type comment now points to the new registry. Bookmark ribbons are unchanged (only their colour follows the data).
+- **`WorldFrame`:** the badge is now the oval icon itself, with no circle or background. The top lines are visibly broken behind it. The outer line and corners use the **exact** world colour, matching the icon's ring. Pale colours get a thin darker outline.
+- **Admin symbol picker** (`app/admin/worlds/symbol-picker.tsx`): a large preview of the chosen symbol, and a "Change symbol" panel with every symbol and its picture, planet icons first. Underneath they're radio buttons, so the arrow keys work. Checked in Chrome: arrow right moves from Zahnod to Shgoyar and the preview follows.
+- **Colours and contrast** (details in stage 4 and decision 0028): `world-ink`, `world-edge` and `on-world` are now based on contrast, with limits computed from the theme's real surfaces.
+- **Redirects** in `next.config.ts`: `/library/world-N…` goes permanently (308) to the real address, keeping the storyline and `?query`. Checked on the dev server: `world-1` → `iris`, `world-1/storyline-1` → `iris/storyline-1`, `world-12?x=1` → `shgoyar?x=1`, and `world-10` → `thangaz` (not confused with `world-1`).
+- **Hard-coded names:** the development preview and reader pages now use the real worlds (from the new `lib/worlds/defaults.ts`). The polls and slug tests no longer say "World 1". The database tests use the shared list. The remaining "World N" / `world-N` mentions are deliberate (redirect source, tests of the old state). Old reports and accepted decisions are history and weren't rewritten.
+- `/dev/preview` now also shows all twelve frames, the symbol at 8 sizes, and the admin picker.
+- New tests `lib/worlds/worlds.test.ts`: world order and keys, redirects, black/white text, ink contrast and which worlds get outlines in each theme. 134 tests pass.
+- Decision [0028](../models/0028-world-frame-colours-and-redirects.md).
+
+**Found along the way**
+- With your hosted database as it is now (World 1–12, line icons), `/library` still works: the line icons show in coloured circles and the frames draw as before. So **running the SQL before this goes live is safe, but not the other way round**: the redirects would send `world-1` to `iris` before `iris` exists. The final report puts the SQL step first.
+
+**Problems / workarounds**
+- Git Bash turns an argument like `/dev/preview` into a Windows path, so my screenshot helper takes paths without the leading slash.

@@ -70,7 +70,13 @@ export function StoryReader({ story, html, lockedMessage, signedIn, previous, ne
         </Notice>
       )}
 
-      <WorldFrame color={world.color} symbol={world.symbol} symbolLabel={world.name} contentClassName="text-center">
+      <WorldFrame
+        color={world.color}
+        symbol={world.symbol}
+        symbolLabel={world.name}
+        symbolHeight={72}
+        contentClassName="text-center"
+      >
         <p className="type-label-large text-on-surface-variant">
           {world.name} · {storyline.title}
         </p>

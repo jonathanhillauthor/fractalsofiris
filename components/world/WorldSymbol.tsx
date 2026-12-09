@@ -20,6 +20,7 @@ export function WorldSymbol({
   decorative = false,
   color,
   className,
+  style,
 }: {
   /** The key stored in worlds.symbol, e.g. "planet-iris". */
   symbol: string;
@@ -32,6 +33,8 @@ export function WorldSymbol({
   /** The world's colour, for line icons. Defaults to the surrounding --world colour. */
   color?: string;
   className?: string;
+  /** Extra inline styles, e.g. positioning. Width and height are always set here. */
+  style?: CSSProperties;
 }) {
   const entry = symbolEntry(symbol);
   const alt = decorative ? "" : `${name} symbol`;
@@ -53,7 +56,7 @@ export function WorldSymbol({
         alt={alt}
         draggable={false}
         decoding="async"
-        style={{ width, height }}
+        style={{ ...style, width, height }}
         className={cn("inline-block shrink-0 object-contain select-none", className)}
       />
     );
@@ -65,7 +68,7 @@ export function WorldSymbol({
       role={decorative ? undefined : "img"}
       aria-label={decorative ? undefined : alt}
       aria-hidden={decorative ? "true" : undefined}
-      style={{ ...(color ? { "--world": color } : {}), width: height, height } as CSSProperties}
+      style={{ ...style, ...(color ? { "--world": color } : {}), width: height, height } as CSSProperties}
       className={cn("inline-flex shrink-0 items-center justify-center rounded-full bg-world text-on-world", className)}
     >
       <Icon size={Math.round(height * 0.55)} aria-hidden="true" />

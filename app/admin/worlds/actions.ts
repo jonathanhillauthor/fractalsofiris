@@ -3,7 +3,7 @@
 import { refresh } from "next/cache";
 import { dbMessage, requireAdmin, text, type ActionState } from "@/lib/admin";
 import { SLUG_PATTERN } from "@/lib/slug";
-import { isWorldSymbol } from "@/lib/world-symbols";
+import { isWorldSymbol } from "@/lib/worlds/symbols";
 
 export async function updateWorld(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const { supabase } = await requireAdmin();

@@ -6,6 +6,7 @@ import {
   MaterialDynamicColors,
   TonalPalette,
 } from "@material/material-color-utilities";
+import { worldColorLimits } from "../worlds/contrast";
 import { SOURCE_COLORS } from "./source-colors";
 
 // Builds the Material 3 light and dark colour schemes from SOURCE_COLORS and
@@ -96,10 +97,29 @@ export function buildScheme(isDark: boolean): Record<string, string> {
   return colors;
 }
 
-function declarations(colors: Record<string, string>) {
-  return Object.entries(colors)
-    .map(([role, hex]) => `--md-sys-color-${role}:${hex};`)
-    .join("");
+/** The surfaces world colours are drawn on (pages, cards, the world bar). */
+export const WORLD_SURFACES = ["surface", "surface-container-low", "surface-container", "surface-container-high"];
+
+/**
+ * Per-theme limits for world colours (decision 0028), used by the world-ink,
+ * world-edge and on-world tokens in app/globals.css:
+ *   --world-ink-min-l / --world-ink-max-l: world-ink's lightness is clamped to
+ *     this range, so lines and icons in it reach 4.5:1 on every surface.
+ *   --world-edge-from / --world-edge-dir: past this lightness (lighter in the
+ *     light theme, darker in the dark theme) a world colour is under 3:1, and
+ *     world frames get a thin outline.
+ */
+export function worldColorVars(colors: Record<string, string>, isDark: boolean) {
+  const { ink, edge } = worldColorLimits(WORLD_SURFACES.map((role) => colors[role]), isDark);
+  return isDark
+    ? { "--world-ink-min-l": ink, "--world-ink-max-l": 100, "--world-edge-from": edge, "--world-edge-dir": -1 }
+    : { "--world-ink-min-l": 0, "--world-ink-max-l": ink, "--world-edge-from": edge, "--world-edge-dir": 1 };
+}
+
+function declarations(colors: Record<string, string>, isDark: boolean) {
+  const roles = Object.entries(colors).map(([role, hex]) => `--md-sys-color-${role}:${hex};`);
+  const world = Object.entries(worldColorVars(colors, isDark)).map(([name, value]) => `${name}:${value};`);
+  return [...roles, ...world].join("");
 }
 
 // CSS for both schemes. The inline script in app/layout.tsx sets
@@ -108,8 +128,8 @@ function declarations(colors: Record<string, string>) {
 // .theme-dark class gives one element the dark scheme in either theme (used
 // for the Fractals Map's night-sky stage).
 export function buildThemeCss() {
-  const light = declarations(buildScheme(false));
-  const dark = declarations(buildScheme(true));
+  const light = declarations(buildScheme(false), false);
+  const dark = declarations(buildScheme(true), true);
   return [
     `:root{${light}color-scheme:light;}`,
     `:root[data-theme="dark"]{${dark}color-scheme:dark;}`,

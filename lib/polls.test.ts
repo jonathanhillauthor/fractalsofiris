@@ -17,13 +17,13 @@ describe("percentages", () => {
 describe("buildPollViews", () => {
   const poll = { id: "p1", question: "Which world next?", status: "open" as const, opened_at: "2026-12-01T00:00:00Z", closed_at: null, created_at: "2026-12-01T00:00:00Z", updated_at: "" };
   const options = [
-    { id: "b", poll_id: "p1", label: "World 2", position: 1 },
-    { id: "a", poll_id: "p1", label: "World 1", position: 0 },
+    { id: "b", poll_id: "p1", label: "Voepoeph", position: 1 },
+    { id: "a", poll_id: "p1", label: "Iris", position: 0 },
     { id: "x", poll_id: "other", label: "Elsewhere", position: 0 },
   ];
   it("orders options, counts votes and finds the viewer's vote", () => {
     const [view] = buildPollViews([poll], options, [{ poll_id: "p1", option_id: "b", votes: 3 }], [{ poll_id: "p1", option_id: "b" }]);
-    expect(view.options.map((o) => [o.label, o.votes, o.percent])).toEqual([["World 1", 0, 0], ["World 2", 3, 100]]);
+    expect(view.options.map((o) => [o.label, o.votes, o.percent])).toEqual([["Iris", 0, 0], ["Voepoeph", 3, 100]]);
     expect(view.totalVotes).toBe(3);
     expect(view.myVote).toBe("b");
   });
