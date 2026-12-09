@@ -93,3 +93,10 @@ Work order: [2026-12-09-world-names-and-icons.md](../instructions/2026-12-09-wor
 **Not checked:** the admin pages and the signed-in views themselves, because there's no admin sign-in available to me. The admin pieces were checked through `/dev/preview` (picker) and the type checker. The world page with the **real** names can only be seen once the SQL has been run, and the report explains how.
 
 Lint, types, tests (134) and build pass.
+
+## Stage 5: Final report
+
+**Done**
+- Final report: [2026-12-09-world-names-and-icons-report.md](2026-12-09-world-names-and-icons-report.md). It covers what changed, the decisions, problems, setup steps (starting with pasting `supabase/world-names-and-icons.sql` into the Supabase SQL editor), how to look at it locally, and the "Done when" checklist.
+- While writing it I checked what's live: `main` (and so the live site) has only work order 1. The library exists only on the unmerged branches and their Vercel preview sites, so running the SQL first changes nothing on the live site.
+- Nothing pushed, merged or deployed. The hosted Supabase project was not touched.
