@@ -2,6 +2,7 @@ import { Library } from "lucide-react";
 import { Suspense } from "react";
 import { Breadcrumbs } from "@/components/library/breadcrumbs";
 import { EmptyState } from "@/components/library/empty-state";
+import { LibraryMode } from "@/components/library/library-mode";
 import { StorylineCard } from "@/components/library/storyline-card";
 import { StoryList } from "@/components/library/storyline-view";
 import { WorldBar } from "@/components/library/world-bar";
@@ -84,9 +85,11 @@ async function LibraryHome() {
 export default function LibraryPage() {
   return (
     <Page title="Story Library" width="lg">
-      <Suspense fallback={<LoadingCards label="Loading the library…" />}>
-        <LibraryHome />
-      </Suspense>
+      <LibraryMode>
+        <Suspense fallback={<LoadingCards label="Loading the library…" />}>
+          <LibraryHome />
+        </Suspense>
+      </LibraryMode>
     </Page>
   );
 }

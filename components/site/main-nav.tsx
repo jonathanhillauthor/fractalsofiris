@@ -4,15 +4,15 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { isActivePath } from "@/components/ui/nav-drawer";
 import { cn } from "@/lib/cn";
-import { NAV_LINKS } from "./nav-links";
+import { NAV_LINKS, type NavLinkItem } from "./nav-links";
 
 // Wide-screen navigation links in the top bar (the drawer replaces it on phones).
-export function MainNav() {
+export function MainNav({ links }: { links: NavLinkItem[] }) {
   const pathname = usePathname();
   return (
     <nav aria-label="Main">
       <ul className="flex items-center gap-1">
-        {NAV_LINKS.map((link) => {
+        {links.map((link) => {
           const active = isActivePath(pathname, link.href);
           return (
             <li key={link.href}>

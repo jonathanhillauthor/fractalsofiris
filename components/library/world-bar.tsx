@@ -13,14 +13,15 @@ export type WorldBarItem = {
   hasPublished: boolean;
 };
 
-// The row of all 12 worlds along the top of the library. Worlds without
-// published stories are dimmed and can't be clicked ("coming soon").
+// The row of all 12 worlds along the top of the library. Worlds with
+// published stories come first (otherwise in their usual order); worlds
+// without are dimmed and can't be clicked ("coming soon").
 // On narrow screens the row scrolls sideways.
 export function WorldBar({ worlds, currentSlug }: { worlds: WorldBarItem[]; currentSlug?: string }) {
   return (
     <nav aria-label="Worlds" className="-mx-4 mb-8 sm:-mx-6">
       <ul className="flex gap-2 overflow-x-auto px-4 pt-1 pb-3 sm:px-6 [scrollbar-width:thin]">
-        {worlds.map((world) => {
+        {[...worlds].sort((a, b) => Number(b.hasPublished) - Number(a.hasPublished)).map((world) => {
           const current = world.slug === currentSlug;
           const inner = (
             <>
