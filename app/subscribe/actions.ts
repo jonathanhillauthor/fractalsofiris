@@ -12,7 +12,7 @@ export type FeedbackState = {
 
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
-// Saves a message from the "What would you like to see in the paid version?"
+// Saves a message from the "What would you like to see when you become a Fractal?"
 // form. Visitors may leave an email; signed-in fans are attached automatically.
 export async function sendFeedback(_prev: FeedbackState, formData: FormData): Promise<FeedbackState> {
   // Spam bots fill in every field, including this one, which people can't see.

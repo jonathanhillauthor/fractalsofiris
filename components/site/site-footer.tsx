@@ -9,6 +9,7 @@ async function CopyrightYear() {
 }
 
 const FOOTER_LINKS = [
+  { href: "/about", label: "About us" },
   { href: "/library", label: "Story Library" },
   { href: "/polls", label: "Polls" },
   { href: "/subscribe", label: "Subscribe" },

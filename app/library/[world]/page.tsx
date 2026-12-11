@@ -8,6 +8,7 @@ import { WorldBar } from "@/components/library/world-bar";
 import { LoadingCards } from "@/components/site/loading";
 import { Page } from "@/components/site/page";
 import { SetupNeeded } from "@/components/site/setup-needed";
+import { TextLink } from "@/components/site/text-link";
 import { WorldSymbol } from "@/components/world/WorldSymbol";
 import { loadOrNull } from "@/lib/data/errors";
 import { getLibrary } from "@/lib/data/library";
@@ -39,6 +40,9 @@ async function WorldView({ params }: { params: PageProps<"/library/[world]">["pa
         <div>
           <h2 className="type-headline-large">{world.name}</h2>
           {world.description && <p className="mt-1 type-body-large text-on-surface-variant">{world.description}</p>}
+          <p className="mt-1 type-body-medium">
+            <TextLink href={`/worlds/${world.slug}`}>About {world.name}</TextLink>
+          </p>
         </div>
       </div>
       {lines.length === 0 ? (

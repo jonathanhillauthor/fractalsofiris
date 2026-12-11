@@ -17,7 +17,7 @@ import { getCurrentUser } from "@/lib/profile";
 import { avatarUrl } from "@/lib/profile-urls";
 import { Logo, Wordmark } from "./logo";
 import { MainNav, MainNavFallback } from "./main-nav";
-import { NAV_LINKS } from "./nav-links";
+import { BECOME_A_FRACTAL, navLinks } from "./nav-links";
 import { NotificationsArea } from "./notifications-area";
 
 // The parts of the header that depend on who's signed in. They read the
@@ -39,8 +39,8 @@ async function UserActions() {
   const name = user.profile?.display_name || user.email || "Your account";
   return (
     <>
-      <LinkButton href="/subscribe" variant="tonal" className="max-sm:hidden">
-        Subscribe
+      <LinkButton href="/subscribe" variant="filled" className="max-sm:hidden xl:hidden">
+        {BECOME_A_FRACTAL}
       </LinkButton>
       <NotificationsArea />
       <Menu
@@ -87,13 +87,36 @@ async function UserActions() {
 async function DrawerFooter() {
   const user = await getCurrentUser();
   return user ? (
-    <LinkButton href="/subscribe" variant="tonal" className="w-full">
-      Subscribe
+    <LinkButton href="/subscribe" variant="filled" className="w-full">
+      {BECOME_A_FRACTAL}
     </LinkButton>
   ) : (
     <LinkButton href="/signup" variant="filled" className="w-full">
       Join free
     </LinkButton>
+  );
+}
+
+// On wide screens the top-bar link replaces the "Become a Fractal" button.
+// The links say "Become a Fractal" instead of "Subscribe" once someone is
+// signed in, so they wait for the session like the buttons do.
+async function SignedInMainNav() {
+  const user = await getCurrentUser();
+  return <MainNav links={navLinks(!!user)} />;
+}
+
+async function SignedInDrawer() {
+  const user = await getCurrentUser();
+  return (
+    <NavDrawer
+      title="Fractals of Iris"
+      links={navLinks(!!user)}
+      footer={
+        <Suspense fallback={null}>
+          <DrawerFooter />
+        </Suspense>
+      }
+    />
   );
 }
 
@@ -109,22 +132,14 @@ export function SiteHeader() {
       <TopAppBar
         leading={
           <>
-            <div className="lg:hidden">
+            <div className="xl:hidden">
               {/* The drawer and nav read the current address, so they stream in. */}
               <Suspense
                 fallback={
                   <span className="inline-block size-10" aria-hidden="true" />
                 }
               >
-                <NavDrawer
-                  title="Fractals of Iris"
-                  links={[...NAV_LINKS]}
-                  footer={
-                    <Suspense fallback={null}>
-                      <DrawerFooter />
-                    </Suspense>
-                  }
-                />
+                <SignedInDrawer />
               </Suspense>
             </div>
             <Link
@@ -138,7 +153,7 @@ export function SiteHeader() {
         }
         nav={
           <Suspense fallback={<MainNavFallback />}>
-            <MainNav />
+            <SignedInMainNav />
           </Suspense>
         }
         actions={

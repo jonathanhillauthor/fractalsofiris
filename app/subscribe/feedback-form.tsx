@@ -8,7 +8,7 @@ import { Dialog } from "@/components/ui/dialog";
 import { TextField } from "@/components/ui/text-field";
 import { sendFeedback } from "./actions";
 
-// The "What would you like to see in the paid version?" button and its form.
+// The "What would you like to see when you become a Fractal?" button and its form.
 export function FeedbackButton({ signedIn }: { signedIn: boolean }) {
   const [open, setOpen] = useState(false);
   // A new key gives a fresh, empty form each time the dialog opens after sending.
@@ -16,7 +16,7 @@ export function FeedbackButton({ signedIn }: { signedIn: boolean }) {
   return (
     <>
       <Button variant="outlined" icon={<MessageSquareText size={18} />} onClick={() => setOpen(true)} className="h-auto! min-h-10 max-w-full whitespace-normal! py-2 text-left">
-        What would you like to see in the paid version?
+        What would you like to see when you become a Fractal?
       </Button>
       <Dialog open={open} onClose={() => setOpen(false)} title="What would you like to see?">
         <FeedbackForm key={formKey} signedIn={signedIn} onDone={() => { setOpen(false); setFormKey((k) => k + 1); }} />
@@ -41,7 +41,7 @@ function FeedbackForm({ signedIn, onDone }: { signedIn: boolean; onDone: () => v
 
   return (
     <form action={formAction} className="flex flex-col gap-4 pt-2">
-      <p>A paid membership is on its way. Tell us what would make it worth it for you: more stories, early access, extras…</p>
+      <p>Becoming a Fractal is on its way. Tell us what would make it worth it for you: more stories, early access, extras…</p>
       <TextField id="feedback-message" name="message" label="Your message" multiline rows={5} maxLength={2000} required defaultValue={state.values?.message} />
       {!signedIn && (
         <TextField
