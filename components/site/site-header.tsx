@@ -1,4 +1,4 @@
-import { LayoutDashboard, LibraryBig, LogOut, UserRound } from "lucide-react";
+import { LayoutDashboard, LibraryBig, LogOut, Sparkles, UserRound } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 import { signOut } from "@/app/auth/actions";
@@ -39,7 +39,7 @@ async function UserActions() {
   const name = user.profile?.display_name || user.email || "Your account";
   return (
     <>
-      <LinkButton href="/subscribe" variant="tonal" className="max-sm:hidden xl:hidden">
+      <LinkButton href="/subscribe" variant="filled" icon={<Sparkles size={18} />} className="max-sm:hidden xl:hidden">
         {BECOME_A_FRACTAL}
       </LinkButton>
       <NotificationsArea />
@@ -87,7 +87,7 @@ async function UserActions() {
 async function DrawerFooter() {
   const user = await getCurrentUser();
   return user ? (
-    <LinkButton href="/subscribe" variant="tonal" className="w-full">
+    <LinkButton href="/subscribe" variant="filled" icon={<Sparkles size={18} />} className="w-full">
       {BECOME_A_FRACTAL}
     </LinkButton>
   ) : (

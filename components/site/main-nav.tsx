@@ -1,5 +1,6 @@
 "use client";
 
+import { Sparkles } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { isActivePath } from "@/components/ui/nav-drawer";
@@ -20,10 +21,15 @@ export function MainNav({ links }: { links: NavLinkItem[] }) {
                 href={link.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "state-layer inline-flex h-10 items-center rounded-full px-4 type-label-large whitespace-nowrap",
-                  active ? "bg-secondary-container text-on-secondary-container" : "text-on-surface-variant",
+                  "state-layer inline-flex h-10 items-center gap-2 rounded-full px-4 type-label-large whitespace-nowrap",
+                  link.highlight
+                    ? cn("bg-primary text-on-primary shadow-e1 hover:shadow-e2", active && "ring-2 ring-primary ring-offset-2 ring-offset-surface-container")
+                    : active
+                      ? "bg-secondary-container text-on-secondary-container"
+                      : "text-on-surface-variant",
                 )}
               >
+                {link.highlight && <Sparkles size={18} aria-hidden="true" />}
                 {link.label}
               </Link>
             </li>
