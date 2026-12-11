@@ -1,6 +1,5 @@
 "use client";
 
-import { Sparkles } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { isActivePath } from "@/components/ui/nav-drawer";
@@ -29,7 +28,6 @@ export function MainNav({ links }: { links: NavLinkItem[] }) {
                       : "text-on-surface-variant",
                 )}
               >
-                {link.highlight && <Sparkles size={18} aria-hidden="true" />}
                 {link.label}
               </Link>
             </li>
