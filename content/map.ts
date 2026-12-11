@@ -8,6 +8,6 @@ export const MAP_PAGE = {
 
 export const MAP_TEASER = {
   title: "Explore the Fractals Map",
-  body: "Watch the twelve worlds turn around Iris, and see when they meet.",
+  body: "Watch the twelve worlds turn through their orbits. See when their paths cross, and uncover the stories that connect them.",
   link: "Open the map",
 };

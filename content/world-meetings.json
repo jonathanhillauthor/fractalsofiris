@@ -1,0 +1,122 @@
+{
+  "note": "Made by scripts/make-world-meetings.mjs from fractal-orbital. Years are map years from year 0.",
+  "pairs": [
+    {
+      "a": "voepoeph",
+      "b": "thoethue",
+      "years": [
+        0.99,
+        8.47,
+        15.96
+      ]
+    },
+    {
+      "a": "voepoeph",
+      "b": "ngruevm",
+      "years": [
+        0.22,
+        3.48,
+        6.75
+      ]
+    },
+    {
+      "a": "voepoeph",
+      "b": "zeiilesh",
+      "years": [
+        1.4,
+        12.22,
+        23.03
+      ]
+    },
+    {
+      "a": "thoethue",
+      "b": "ngruevm",
+      "years": [
+        0.1,
+        0.63,
+        1.17
+      ]
+    },
+    {
+      "a": "zeiilesh",
+      "b": "wrul",
+      "years": [
+        2.49,
+        17.62,
+        32.76
+      ]
+    },
+    {
+      "a": "zeiilesh",
+      "b": "tashade",
+      "years": [
+        6.81,
+        21.95,
+        37.08
+      ]
+    },
+    {
+      "a": "wrul",
+      "b": "tashade",
+      "years": [
+        0.86,
+        2.76,
+        4.65
+      ]
+    },
+    {
+      "a": "wrul",
+      "b": "chingiide",
+      "years": [
+        8.8,
+        12.98,
+        31.51
+      ]
+    },
+    {
+      "a": "tashade",
+      "b": "chingiide",
+      "years": [
+        4.07,
+        26.77,
+        49.47
+      ]
+    },
+    {
+      "a": "chingiide",
+      "b": "beshieth",
+      "years": [
+        1.8,
+        19.96,
+        38.12
+      ]
+    },
+    {
+      "a": "beshieth",
+      "b": "thangaz",
+      "years": [
+        29.04,
+        83.53,
+        138.01
+      ]
+    },
+    {
+      "a": "beshieth",
+      "b": "zahnod",
+      "years": [
+        4.82,
+        35.09,
+        65.36
+      ]
+    },
+    {
+      "a": "thangaz",
+      "b": "zahnod",
+      "years": [
+        42.66,
+        110.77,
+        178.88
+      ]
+    }
+  ]
+}

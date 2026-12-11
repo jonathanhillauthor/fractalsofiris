@@ -81,7 +81,7 @@ async function FeedbackInbox() {
     <div className="flex flex-col gap-8">
       {inbox.length === 0 ? (
         <EmptyState icon={<Inbox size={32} />} title="No messages">
-          Messages sent from the Subscribe page (&ldquo;What would you like to see in the paid version?&rdquo;) appear here.
+          Messages sent from the Subscribe page (&ldquo;What would you like to see when you become a Fractal?&rdquo;) appear here.
         </EmptyState>
       ) : (
         <List items={inbox} />

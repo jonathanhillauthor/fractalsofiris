@@ -31,9 +31,9 @@ export const SUBSCRIPTION_TIERS: SubscriptionTier[] = [
   },
   {
     id: "paid",
-    name: "Paid membership",
+    name: "Become a Fractal",
     price: "Coming soon",
-    description: "Extra stories and more, to support the writing. Tell us what you'd like to see.",
+    description: "Unlock every story and claim your place in the universe, while supporting the writing. Tell us what you'd like to see.",
     benefits: [],
     status: "coming-soon",
   },

@@ -6,7 +6,8 @@ import { StoryCard } from "@/components/library/story-card";
 import { Skeleton } from "@/components/site/loading";
 import { LinkButton } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { TAGLINE, WHAT_WE_DO } from "@/content/home";
+import { TextLink } from "@/components/site/text-link";
+import { ABOUT_LINK, TAGLINE, WHAT_WE_DO } from "@/content/home";
 import { MAP_TEASER } from "@/content/map";
 import { lockedMessage } from "@/lib/access";
 import { loadOrNull } from "@/lib/data/errors";
@@ -101,6 +102,9 @@ export default function Home() {
           {WHAT_WE_DO.paragraphs.map((p) => (
             <p key={p}>{p}</p>
           ))}
+          <p>
+            <TextLink href="/about">{ABOUT_LINK}</TextLink>
+          </p>
         </div>
       </section>
 

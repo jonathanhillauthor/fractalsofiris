@@ -68,7 +68,7 @@ function TierCard({ tier }: { tier: SubscriptionTier }) {
 
 export default function SubscribePage() {
   return (
-    <Page title="Subscribe" description="Join for free to read more and take part. A paid membership is coming." width="lg">
+    <Page title="Subscribe" description="Join for free to read more and take part. Becoming a Fractal is coming soon." width="lg">
       <ul className="grid gap-6 md:grid-cols-2">
         {SUBSCRIPTION_TIERS.map((tier) => (
           <li key={tier.id}>
