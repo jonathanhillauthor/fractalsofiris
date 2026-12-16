@@ -15,6 +15,7 @@ import { getSentNotifications } from "@/lib/data/admin";
 import { loadOrNull } from "@/lib/data/errors";
 import { emailConfig } from "@/lib/email";
 import { formatDateTime } from "@/lib/format";
+import { kitConfig } from "@/lib/kit";
 import { deleteNotification, sendAnnouncement } from "./actions";
 
 export const metadata = { title: "Notifications" };
@@ -35,6 +36,14 @@ const STATUS = {
 async function EmailSetupNotice() {
   // Read the setting when the page is requested, not when the site is built.
   await connection();
+  if (kitConfig()) {
+    return (
+      <Notice>
+        Story emails are sent from Kit. Notifications here appear on the site only, so after publishing, write the email
+        in Kit (Send → Broadcasts). New accounts that want story emails are added to Kit automatically.
+      </Notice>
+    );
+  }
   if (emailConfig()) return null;
   return (
     <Notice>
