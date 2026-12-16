@@ -1,6 +1,8 @@
 "use server";
 
 import { refresh } from "next/cache";
+import { after } from "next/server";
+import { addToKit, kitConfig, removeFromKit } from "@/lib/kit";
 import { createClient } from "@/lib/supabase/server";
 import type { FormState } from "@/app/auth/actions";
 
@@ -40,6 +42,17 @@ export async function updateEmailNotifications(_prev: FormState, formData: FormD
 
   const { error } = await supabase.from("profiles").update({ email_notifications: enabled }).eq("id", data.claims.sub);
   if (error) return { error: "Your setting couldn't be saved. Please try again later." };
+
+  // Story emails are sent by Kit (decision 0030), so tell Kit too.
+  const email = typeof data.claims.email === "string" ? data.claims.email : "";
+  if (kitConfig() && email) {
+    if (enabled) {
+      const { data: profile } = await supabase.from("profiles").select("display_name").eq("id", data.claims.sub).maybeSingle();
+      after(() => addToKit(email, profile?.display_name));
+    } else {
+      after(() => removeFromKit(email));
+    }
+  }
   refresh();
   return { message: enabled ? "Saved. We'll email you about new stories and polls." : "Saved. We won't email you." };
 }

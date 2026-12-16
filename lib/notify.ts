@@ -4,6 +4,7 @@ import { siteUrl } from "@/lib/config";
 import type { Database, NotificationKind } from "@/lib/database.types";
 import { sendEmails, type OutgoingEmail } from "@/lib/email";
 import { notificationEmail } from "@/lib/email/templates";
+import { kitConfig } from "@/lib/kit";
 
 export type NewNotification = {
   kind: NotificationKind;
@@ -35,10 +36,14 @@ export async function notifySubscribers(supabase: SupabaseClient<Database>, n: N
   const title = n.title.trim().slice(0, 200);
   const body = (n.body ?? "").trim().slice(0, 1000);
   const link = n.link ?? null;
+  // With Kit set up, Kit sends the emails (decision 0030); the site only shows
+  // the notification, so subscribers never get the same news twice.
+  const viaKit = !!n.email && !!kitConfig();
+  const sendEmail = !!n.email && !viaKit;
 
   const { data, error } = await supabase
     .from("notifications")
-    .insert({ kind: n.kind, title, body, link, email_requested: !!n.email })
+    .insert({ kind: n.kind, title, body, link, email_requested: sendEmail })
     .select("id")
     .single();
   if (error) return { ok: false, message: `The notification couldn't be saved: ${error.message}` };
@@ -51,7 +56,8 @@ export async function notifySubscribers(supabase: SupabaseClient<Database>, n: N
       .upsert({ notification_id: data.id, user_id: claims.claims.sub }, { onConflict: "notification_id,user_id", ignoreDuplicates: true });
   }
 
-  if (!n.email) return { ok: true, id: data.id, message: "Subscribers will see it on the site." };
+  if (viaKit) return { ok: true, id: data.id, message: "Subscribers will see it on the site. Send the email from Kit." };
+  if (!sendEmail) return { ok: true, id: data.id, message: "Subscribers will see it on the site." };
 
   const { data: recipients, error: recipientsError } = await supabase.rpc("get_email_recipients");
   if (recipientsError) {
