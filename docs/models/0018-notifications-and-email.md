@@ -1,6 +1,6 @@
 # 0018. Notifications and email
 
-- **Status:** Accepted
+- **Status:** Accepted (who sends announcement emails: superseded by 0030)
 - **Date:** 2026-12-07
 
 ## Context

@@ -43,7 +43,7 @@ Files are numbered in order: `NNNN-short-name.md` (e.g. `0009-payment-provider.m
 | 0015 | [Home page: content file, excerpts, latest story](0015-home-page.md) | Accepted |
 | 0016 | [Subscribe page tiers and feedback](0016-subscribe-and-feedback.md) | Accepted |
 | 0017 | [Polls](0017-polls.md) | Accepted |
-| 0018 | [Notifications and email](0018-notifications-and-email.md) | Accepted |
+| 0018 | [Notifications and email](0018-notifications-and-email.md) | Accepted (email sending partly superseded by 0030) |
 | 0019 | [Quality checks and the development preview page](0019-quality-checks-and-dev-preview.md) | Accepted |
 | 0020 | [Reading progress: one private row per reader per story](0020-reading-progress-data.md) | Accepted |
 | 0021 | [Bookmarks in the reader: positions, automatic saving and opening](0021-bookmarks-in-the-reader.md) | Accepted |
@@ -55,3 +55,4 @@ Files are numbered in order: `NNNN-short-name.md` (e.g. `0009-payment-provider.m
 | 0027 | [Real world names in the database: matched by order, seed guarded, paste-in file](0027-real-world-names-in-the-database.md) | Accepted |
 | 0028 | [World frames with planet icons, contrast-aware world colours, picker and redirects](0028-world-frame-colours-and-redirects.md) | Accepted |
 | 0029 | [Iris and Shgoyar become the purple worlds](0029-iris-purple-world-colours.md) | Accepted |
+| 0030 | [Kit sends story emails; Resend sends login emails](0030-kit-for-story-emails.md) | Accepted |
