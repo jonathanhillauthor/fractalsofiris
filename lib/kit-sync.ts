@@ -14,13 +14,24 @@ type ServerClient = Awaited<ReturnType<typeof createClient>>;
  * unsubscribed, so calling this on every sign-in is safe.
  */
 export async function syncToKit(supabase: ServerClient, user: User | null) {
-  if (!kitConfig() || !user?.email) return;
-  const { data } = await supabase
+  if (!user?.email) return;
+  if (!kitConfig()) {
+    console.warn("Kit: skipped adding a subscriber because KIT_API_KEY isn't set.");
+    return;
+  }
+  const { data, error } = await supabase
     .from("profiles")
     .select("email_notifications, display_name")
     .eq("id", user.id)
     .maybeSingle();
-  if (!data?.email_notifications) return;
+  if (error || !data) {
+    console.error("Kit: skipped adding a subscriber because their profile couldn't be read:", error?.message ?? "no profile row");
+    return;
+  }
+  if (!data.email_notifications) {
+    console.info("Kit: not adding a subscriber who has story emails turned off.");
+    return;
+  }
   const email = user.email;
   const name = data.display_name;
   after(() => addToKit(email, name));

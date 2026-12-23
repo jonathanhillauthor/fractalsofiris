@@ -52,6 +52,7 @@ export async function addToKit(email: string, firstName?: string | null): Promis
       console.error("Kit: adding a subscriber failed:", await describe(created));
       return false;
     }
+    console.info(`Kit: subscriber added or updated (${created.status}).`);
     if (config.tagId) {
       const tagged = await kitFetch(config.apiKey, `/tags/${config.tagId}/subscribers`, {
         method: "POST",
