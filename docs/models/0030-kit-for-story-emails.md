@@ -12,7 +12,7 @@ Decision 0018 had the site email every subscriber itself through Resend. Resend'
 - **Login emails** go from Supabase through Resend's SMTP (set in the Supabase dashboard, not in code).
 - **Story, poll and announcement emails are written and sent in Kit.** When `KIT_API_KEY` is set, `notifySubscribers` still makes the on-site notification (popup and bell) but sends no email, and the admin is told to send it from Kit. Without the key, the 0018 behaviour stays as it was.
 - **The site keeps Kit's list up to date** (`lib/kit.ts`, Kit API v4 with an API key):
-  - After someone follows an email link (sign-up confirmation or magic link), if "Email me about new stories and polls" is on, they're added to Kit (with their display name as first name, and the optional `KIT_TAG_ID` tag).
+  - After someone follows an email link (sign-up confirmation or magic link) or signs in with their password, if "Email me about new stories and polls" is on, they're added to Kit (with their display name as first name, and the optional `KIT_TAG_ID` tag).
   - Turning that setting off on /account unsubscribes them in Kit; turning it on adds them again (Kit may keep someone who was unsubscribed as unsubscribed; it treats that as their choice).
   - These calls run with `after()`, so they never slow down a sign-in, and failures are only logged.
 - **Kit's own unsubscribe link is the main way out.** Kit doesn't tell the site, so the /account switch can still say "on" for someone who unsubscribed in Kit. That's harmless: the site sends no emails, and Kit won't re-subscribe someone who unsubscribed through Kit.

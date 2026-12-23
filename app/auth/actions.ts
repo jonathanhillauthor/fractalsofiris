@@ -5,6 +5,7 @@
 // beyond the form itself.
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { syncToKit } from "@/lib/kit-sync";
 import { createClient } from "@/lib/supabase/server";
 
 export type FormState = { error?: string; message?: string };
@@ -59,8 +60,11 @@ export async function signInWithPassword(
   if (!email || !password) return { error: "Please enter your email and password." };
 
   const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  const { data, error } = await supabase.auth.signInWithPassword({ email, password });
   if (error) return { error: error.message };
+
+  // Also covers people whose confirmation link couldn't sign them in.
+  await syncToKit(supabase, data.user);
 
   redirect("/account");
 }

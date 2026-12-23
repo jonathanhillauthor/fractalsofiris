@@ -1,26 +1,8 @@
-import { type EmailOtpType, type User } from "@supabase/supabase-js";
+import { type EmailOtpType } from "@supabase/supabase-js";
 import { redirect } from "next/navigation";
-import { after, type NextRequest } from "next/server";
-import { addToKit, kitConfig } from "@/lib/kit";
+import { type NextRequest } from "next/server";
+import { syncToKit } from "@/lib/kit-sync";
 import { createClient } from "@/lib/supabase/server";
-
-type ServerClient = Awaited<ReturnType<typeof createClient>>;
-
-// Once someone has confirmed their email (or signed in from an email link),
-// make sure Kit has them if they want story emails (decision 0030). Runs after
-// the redirect is sent, so it never slows the sign-in down.
-async function syncToKit(supabase: ServerClient, user: User | null) {
-  if (!kitConfig() || !user?.email) return;
-  const { data } = await supabase
-    .from("profiles")
-    .select("email_notifications, display_name")
-    .eq("id", user.id)
-    .maybeSingle();
-  if (!data?.email_notifications) return;
-  const email = user.email;
-  const name = data.display_name;
-  after(() => addToKit(email, name));
-}
 
 // Shared by the routes that email links open (/auth/confirm and /auth/reset).
 // Turns the one-time token in the link into a signed-in session, then sends
