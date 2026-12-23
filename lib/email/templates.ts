@@ -48,3 +48,21 @@ You're getting this because you have an account at <a href="${escapeHtml(siteUrl
 </html>`;
   return { subject, html, text };
 }
+
+/**
+ * The body of a story / poll / announcement email sent through Kit (decision
+ * 0031). Kit wraps it in the account's email template, which adds the
+ * unsubscribe link and postal address, so this is only the middle part.
+ */
+export function kitBroadcastContent({ title, body, url }: { title: string; body: string; url: string | null }) {
+  const button = url
+    ? `<p style="margin:24px 0"><a href="${escapeHtml(url)}" style="display:inline-block;background:#4B2E83;color:#ffffff;text-decoration:none;padding:10px 24px;border-radius:999px;font-weight:600">Read it on Fractals of Iris</a></p>`
+    : "";
+  return [
+    `<h1 style="margin:0 0 12px;font-family:Georgia,serif;font-weight:400;font-size:26px;line-height:1.3">${escapeHtml(title)}</h1>`,
+    body ? `<p style="margin:0;font-size:16px;line-height:1.6;white-space:pre-line">${escapeHtml(body)}</p>` : "",
+    button,
+  ]
+    .filter(Boolean)
+    .join("\n");
+}

@@ -3,8 +3,8 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { siteUrl } from "@/lib/config";
 import type { Database, NotificationKind } from "@/lib/database.types";
 import { sendEmails, type OutgoingEmail } from "@/lib/email";
-import { notificationEmail } from "@/lib/email/templates";
-import { kitConfig } from "@/lib/kit";
+import { kitBroadcastContent, notificationEmail } from "@/lib/email/templates";
+import { createKitBroadcast, kitConfig } from "@/lib/kit";
 
 export type NewNotification = {
   kind: NotificationKind;
@@ -56,7 +56,30 @@ export async function notifySubscribers(supabase: SupabaseClient<Database>, n: N
       .upsert({ notification_id: data.id, user_id: claims.claims.sub }, { onConflict: "notification_id,user_id", ignoreDuplicates: true });
   }
 
-  if (viaKit) return { ok: true, id: data.id, message: "Subscribers will see it on the site. Send the email from Kit." };
+  if (viaKit) {
+    const url = link ? `${siteUrl()}${link}` : null;
+    const result = await createKitBroadcast({
+      subject: title,
+      previewText: body || title,
+      content: kitBroadcastContent({ title, body, url }),
+      description: `${n.kind}: ${title}`,
+    });
+    const site = "Subscribers will see it on the site";
+    if (result.status === "scheduled") {
+      const minutes = Math.max(1, Math.round((result.sendAt.getTime() - Date.now()) / 60_000));
+      return {
+        ok: true,
+        id: data.id,
+        message: `${site}, and Kit will email them in about ${minutes} minutes. To change or cancel it, go to Kit → Broadcasts before then.`,
+      };
+    }
+    const message = {
+      draft: `${site}. The email is waiting as a draft in Kit → Broadcasts: check it and click Send.`,
+      skipped: `${site}. Send the email from Kit.`,
+      failed: `${site}, but the email couldn't be created in Kit, so send it from Kit by hand.`,
+    }[result.status];
+    return { ok: true, id: data.id, message };
+  }
   if (!sendEmail) return { ok: true, id: data.id, message: "Subscribers will see it on the site." };
 
   const { data: recipients, error: recipientsError } = await supabase.rpc("get_email_recipients");
