@@ -15,7 +15,7 @@ import { getSentNotifications } from "@/lib/data/admin";
 import { loadOrNull } from "@/lib/data/errors";
 import { emailConfig } from "@/lib/email";
 import { formatDateTime } from "@/lib/format";
-import { kitConfig } from "@/lib/kit";
+import { kitBroadcastConfig, kitConfig } from "@/lib/kit";
 import { deleteNotification, sendAnnouncement } from "./actions";
 
 export const metadata = { title: "Notifications" };
@@ -36,6 +36,17 @@ const STATUS = {
 async function EmailSetupNotice() {
   // Read the setting when the page is requested, not when the site is built.
   await connection();
+  const broadcast = kitBroadcastConfig();
+  if (kitConfig() && broadcast) {
+    return (
+      <Notice>
+        Emails go out through Kit. When you notify subscribers, the site creates the email in Kit
+        {broadcast.mode === "draft"
+          ? " as a draft: open Kit → Broadcasts, check it and click Send."
+          : ` and Kit sends it about ${broadcast.delayMinutes} minutes later. To change or cancel it, use Kit → Broadcasts before then.`}
+      </Notice>
+    );
+  }
   if (kitConfig()) {
     return (
       <Notice>

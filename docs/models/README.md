@@ -56,3 +56,4 @@ Files are numbered in order: `NNNN-short-name.md` (e.g. `0009-payment-provider.m
 | 0028 | [World frames with planet icons, contrast-aware world colours, picker and redirects](0028-world-frame-colours-and-redirects.md) | Accepted |
 | 0029 | [Iris and Shgoyar become the purple worlds](0029-iris-purple-world-colours.md) | Accepted |
 | 0030 | [Kit sends story emails; Resend sends login emails](0030-kit-for-story-emails.md) | Accepted |
+| 0031 | [The site creates story emails in Kit](0031-site-creates-kit-emails.md) | Accepted |

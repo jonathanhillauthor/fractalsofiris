@@ -95,3 +95,63 @@ export async function removeFromKit(email: string): Promise<boolean> {
     return false;
   }
 }
+
+/**
+ * Settings for story emails that the site creates in Kit (decision 0031).
+ * Uses its own key, KIT_BROADCAST_API_KEY, because sending needs a Kit key
+ * with "Full access"; the subscriber key above can't send on purpose.
+ * KIT_BROADCAST_MODE: "schedule" (default) sends KIT_BROADCAST_DELAY_MINUTES
+ * (default 10) after publishing; "draft" leaves a draft in Kit to send by hand.
+ */
+export function kitBroadcastConfig() {
+  const apiKey = process.env.KIT_BROADCAST_API_KEY?.trim();
+  if (!apiKey) return null;
+  const mode = process.env.KIT_BROADCAST_MODE?.trim().toLowerCase() === "draft" ? "draft" : "schedule";
+  const delay = Number.parseInt(process.env.KIT_BROADCAST_DELAY_MINUTES ?? "", 10);
+  const delayMinutes = Number.isFinite(delay) && delay >= 1 && delay <= 1440 ? delay : 10;
+  return { apiKey, mode, delayMinutes } as const;
+}
+
+export type KitBroadcastResult =
+  | { status: "scheduled"; sendAt: Date }
+  | { status: "draft" }
+  | { status: "skipped" }
+  | { status: "failed"; error: string };
+
+/**
+ * Creates an email to all Kit subscribers: scheduled, or as a draft. Kit adds
+ * the unsubscribe link and postal address from the account's email template.
+ */
+export async function createKitBroadcast(
+  input: { subject: string; previewText: string; content: string; description: string },
+  now: Date = new Date(),
+): Promise<KitBroadcastResult> {
+  const config = kitBroadcastConfig();
+  if (!config) return { status: "skipped" };
+  const sendAt = config.mode === "schedule" ? new Date(now.getTime() + config.delayMinutes * 60_000) : null;
+  try {
+    const response = await kitFetch(config.apiKey, "/broadcasts", {
+      method: "POST",
+      body: JSON.stringify({
+        subject: input.subject.slice(0, 250),
+        preview_text: input.previewText.slice(0, 250),
+        description: input.description.slice(0, 250),
+        content: input.content,
+        public: false,
+        published_at: now.toISOString(),
+        send_at: sendAt ? sendAt.toISOString() : null,
+      }),
+    });
+    if (!response.ok) {
+      const error = await describe(response);
+      console.error("Kit: creating the story email failed:", error);
+      return { status: "failed", error };
+    }
+    console.info(`Kit: story email ${sendAt ? "scheduled" : "saved as a draft"}.`);
+    return sendAt ? { status: "scheduled", sendAt } : { status: "draft" };
+  } catch (e) {
+    const error = e instanceof Error ? e.message : String(e);
+    console.error("Kit: creating the story email failed:", error);
+    return { status: "failed", error };
+  }
+}
