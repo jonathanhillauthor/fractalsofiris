@@ -4,7 +4,7 @@ import { canReadStory, type AccessLevel, type Viewer } from "@/lib/access";
 import type { Tables } from "@/lib/database.types";
 import { getCurrentUser } from "@/lib/profile";
 import { createClient } from "@/lib/supabase/server";
-import { check } from "./errors";
+import { check, isMissingSchema, loadOrNull } from "./errors";
 
 // Reading the library. Every query runs as the current visitor, so the
 // database's row-level security decides what comes back: readers get
@@ -52,23 +52,45 @@ export const getStorylines = cache(async (): Promise<Storyline[]> => {
 });
 
 // Every story the viewer may see (readers: published only), without text.
-export const getStories = cache(async (): Promise<StoryMeta[]> => {
+// `hasDetails` is false until supabase/story-year-and-prereads.sql has been
+// run: the site then works as before, without years and pre-reads.
+const loadStories = cache(async (): Promise<{ stories: StoryMeta[]; hasDetails: boolean }> => {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("stories")
-    .select(STORY_COLUMNS)
+    .select(`${STORY_COLUMNS}, year`)
     .order("position")
     .order("created_at");
-  check(error, "stories");
-  return data;
+  if (!isMissingSchema(error)) {
+    check(error, "stories");
+    return { stories: data ?? [], hasDetails: true };
+  }
+  const old = await supabase.from("stories").select(STORY_COLUMNS).order("position").order("created_at");
+  check(old.error, "stories");
+  return { stories: old.data.map((s) => ({ ...s, year: null })), hasDetails: false };
 });
+
+/** The ids of a story's suggested pre-reads, in order (only ones the viewer may see). */
+export async function getPrereadIds(storyId: string): Promise<string[]> {
+  const ids = await loadOrNull(async () => {
+    const supabase = await createClient();
+    const { data, error } = await supabase
+      .from("story_prereads")
+      .select("preread_id")
+      .eq("story_id", storyId)
+      .order("position");
+    check(error, "the suggested pre-reads");
+    return data.map((r) => r.preread_id);
+  });
+  return ids ?? [];
+}
 
 /** Everything the library pages need, joined up in memory (the site is small). */
 export const getLibrary = cache(async () => {
-  const [worlds, storylines, stories, levels, viewer] = await Promise.all([
+  const [worlds, storylines, { stories, hasDetails }, levels, viewer] = await Promise.all([
     getWorlds(),
     getStorylines(),
-    getStories(),
+    loadStories(),
     getAccessLevels(),
     getViewer(),
   ]);
@@ -79,7 +101,8 @@ export const getLibrary = cache(async () => {
   const worldsWithInfo = worlds.map((world) => {
     const lines = storylines.filter((l) => l.world_id === world.id);
     const hasPublished = lines.some((l) => publishedCount(l.id) > 0);
-    return { ...world, storylineCount: lines.length, hasPublished, clickable: hasPublished || viewer.isAdmin };
+    const draftCount = stories.filter((s) => s.status === "draft" && lines.some((l) => l.id === s.storyline_id)).length;
+    return { ...world, storylineCount: lines.length, hasPublished, draftCount };
   });
 
   function toCard(story: StoryMeta): StoryCardData | null {
@@ -100,6 +123,8 @@ export const getLibrary = cache(async () => {
     worlds: worldsWithInfo,
     storylines: storylines.map((l) => ({ ...l, publishedCount: publishedCount(l.id) })),
     stories,
+    /** Whether the database can store years and pre-reads yet. */
+    hasStoryDetails: hasDetails,
     toCard,
     storiesIn(storylineId: string) {
       return stories
@@ -109,6 +134,12 @@ export const getLibrary = cache(async () => {
     },
   };
 });
+
+/** A story's suggested pre-reads that readers can see (published ones), in order. */
+export async function getPrereads(storyId: string): Promise<StoryMeta[]> {
+  const [ids, library] = await Promise.all([getPrereadIds(storyId), getLibrary()]);
+  return ids.map((id) => library.stories.find((s) => s.id === id && s.status === "published")).filter((s) => s !== undefined);
+}
 
 /** The story (without text) for the reader page, or null if it doesn't exist or isn't visible. */
 export async function getStoryBySlug(slug: string) {

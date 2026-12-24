@@ -1,17 +1,22 @@
 import { BookOpen, Orbit } from "lucide-react";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { Page } from "@/components/site/page";
 import { LinkButton } from "@/components/ui/button";
 import { MeetingRow } from "@/components/world/meeting-row";
 import { WorldSymbol } from "@/components/world/WorldSymbol";
 import { MEETS_NOBODY, WORLD_BLURBS, WORLD_PAGE } from "@/content/worlds";
+import { loadOrNull } from "@/lib/data/errors";
+import { getWorlds } from "@/lib/data/library";
 import { DEFAULT_WORLDS } from "@/lib/worlds/defaults";
+import { worldDescription } from "@/lib/worlds/description";
 import { meetingsFor, yearLabel } from "@/lib/worlds/meetings";
 
 // One page per world: its icon and name, a short blurb, links to its stories
 // and to the map, and the worlds it meets (each with a closed-by-default list
 // of their next meetings). Names, colours and icons come from
-// lib/worlds/defaults.ts, the words from content/worlds.ts.
+// lib/worlds/defaults.ts. The description is the one written in Admin > Worlds,
+// or the line in content/worlds.ts until there is one.
 
 const bySlug = (slug: string) => DEFAULT_WORLDS.find((w) => w.slug === slug);
 
@@ -22,6 +27,11 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/worlds/[slug]">) {
   const world = bySlug((await params).slug);
   return world ? { title: world.name, description: WORLD_BLURBS[world.slug] } : {};
+}
+
+async function Description({ slug }: { slug: string }) {
+  const worlds = await loadOrNull(getWorlds);
+  return worldDescription({ slug, description: worlds?.find((w) => w.slug === slug)?.description });
 }
 
 export default async function WorldPage({ params }: PageProps<"/worlds/[slug]">) {
@@ -36,7 +46,11 @@ export default async function WorldPage({ params }: PageProps<"/worlds/[slug]">)
         <h1 className="type-display-small text-on-surface">{world.name}</h1>
       </div>
 
-      <p className="mt-6 font-serif text-xl leading-8 text-on-surface-variant">{WORLD_BLURBS[world.slug]}</p>
+      <p className="mt-6 font-serif text-xl leading-8 whitespace-pre-line text-on-surface-variant">
+        <Suspense fallback={WORLD_BLURBS[world.slug]}>
+          <Description slug={world.slug} />
+        </Suspense>
+      </p>
 
       <div className="mt-6 flex flex-wrap gap-3">
         <LinkButton href={`/library/${world.slug}`} icon={<BookOpen size={18} />}>

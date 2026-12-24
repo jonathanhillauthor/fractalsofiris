@@ -7,6 +7,7 @@ import { Card } from "@/components/ui/card";
 import { Select } from "@/components/ui/text-field";
 import { loadOrNull } from "@/lib/data/errors";
 import { getLibrary } from "@/lib/data/library";
+import { StoryDetailsFields } from "../story-details-fields";
 import { StorylineOptions } from "../storyline-options";
 import { NewStoryForm } from "./new-story-form";
 
@@ -24,6 +25,7 @@ async function Form() {
   }
   return (
     <NewStoryForm
+      details={<StoryDetailsFields library={library} />}
       storylineSelect={
         <Select name="storyline_id" label="Storyline">
           <StorylineOptions library={library} />

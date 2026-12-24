@@ -31,4 +31,8 @@ export type FractalsMapProps = {
   onTimeChange: (time: number) => void;
   /** Called when a planet is clicked or chosen with the keyboard. */
   onSelectPlanet?: (id: string) => void;
+  /** True while the map is stretched over the whole page ("full screen" on iPhones). */
+  expanded?: boolean;
+  /** Called when the visualiser asks to be stretched over the page, or put back. */
+  onExpand?: (on: boolean) => void;
 };

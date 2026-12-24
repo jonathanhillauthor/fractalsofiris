@@ -9,6 +9,7 @@ import { Card } from "@/components/ui/card";
 import { Checkbox, Select, TextField } from "@/components/ui/text-field";
 import { Badge } from "@/components/ui/badge";
 import { FeaturedExcerpts } from "@/components/home/featured-excerpts";
+import { PrereadPicker } from "@/components/admin/preread-picker";
 import { StoryEditor } from "@/components/admin/story-editor";
 import { PollCard } from "@/components/polls/poll-card";
 import { NotificationCenter } from "@/components/notifications/notification-center";
@@ -37,7 +38,7 @@ const WORLDS = DEFAULT_WORLDS.map(({ name, slug, color, symbol }, i) => ({
   color,
   symbol,
   hasPublished: i === 0 || i === 4 || i === 7,
-  clickable: i === 0 || i === 4 || i === 7,
+  draftCount: i === 1 ? 2 : 0,
 }));
 
 const SAMPLE_TEXT = `<h2>One</h2><p>The door had been painted shut for as long as anyone in the house could remember, which was not, Mara reflected, very long at all. <em>Seven years</em>, perhaps. Long enough for the paint to crack.</p><p>She put her palm flat against it. It was <strong>warm</strong>.</p><hr><p>In the morning the door was open, and the hallway beyond it went on further than the house did.</p>`;
@@ -50,8 +51,8 @@ export default function PreviewPage() {
     <Page title="Component preview (development only)" width="lg">
       <FeaturedExcerpts
         excerpts={[
-          { id: "e1", excerpt: "She put her palm flat against it. It was warm, and somewhere on the other side, something breathed.", story: { slug: "the-first-door", title: "The First Door", world: w1 } },
-          { id: "e2", excerpt: "Nobody lights the lantern on the hill. Somebody does anyway.", story: { slug: "lantern", title: "What the Lantern Saw", world: w5 } },
+          { id: "e1", excerpt: "She put her palm flat against it. It was warm, and somewhere on the other side, something breathed.", story: { slug: "the-first-door", title: "The First Door" } },
+          { id: "e2", excerpt: "Nobody lights the lantern on the hill. Somebody does anyway.", story: { slug: "lantern", title: "What the Lantern Saw" } },
         ]}
       />
       <div className="mt-6 flex items-center gap-2" data-testid="bell-sample">
@@ -104,6 +105,7 @@ export default function PreviewPage() {
           status="published"
           canRead
           world={w5}
+          year={12.5}
           storylineTitle="Storyline 1"
           reading={{ saved: true, bookmarked: true, finished: false, progress: 0.42 }}
           showProgress
@@ -134,6 +136,22 @@ export default function PreviewPage() {
       <h2 className="mt-10 mb-2 type-title-large">Admin symbol picker</h2>
       <Card className="max-w-2xl p-5" data-testid="symbol-picker">
         <SymbolPicker id="preview-symbol" defaultValue="planet-zahnod" worldName="Zahnod" color="#7CC4FF" />
+      </Card>
+      {/* Choosing pre-reads (on the admin story forms), with sample data. */}
+      <h2 className="mt-10 mb-2 type-title-large">Admin pre-read picker</h2>
+      <Card className="max-w-2xl p-5" data-testid="preread-picker">
+        <PrereadPicker
+          storylines={[
+            { id: "l1", label: "Storyline 1 (Iris)" },
+            { id: "l2", label: "The Long Tide (Zeiilesh)" },
+          ]}
+          stories={[
+            { id: "s1", title: "Prologue", storylineId: "l1", draft: false },
+            { id: "s2", title: "The Second Door", storylineId: "l1", draft: true },
+            { id: "s3", title: "The Glass Sea", storylineId: "l2", draft: false },
+          ]}
+          initial={["s1"]}
+        />
       </Card>
       {/* The symbol at different heights: bold files up to 64 px, detailed above. */}
       <h2 className="mt-10 mb-2 type-title-large">Symbol sizes</h2>
@@ -180,9 +198,14 @@ export default function PreviewPage() {
             summary: "A painted-shut door, a warm hallway, and a house that is larger on the inside.",
             word_count: 2900,
             status: "published",
+            year: 12,
             world: w1,
             storyline: { slug: "storyline-1", title: "Storyline 1" },
           }}
+          prereads={[
+            { id: "p1", slug: "p1", title: "Prologue", read: true },
+            { id: "p2", slug: "p2", title: "What the Lantern Saw", read: false },
+          ]}
           html={SAMPLE_TEXT}
           signedIn
           previous={{ slug: "a", title: "Prologue" }}

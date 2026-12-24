@@ -524,3 +524,70 @@ describe("Iris and Shgoyar become the purple worlds", () => {
     expect(await fails(db.exec(combinedSql(BUNDLES.worldColours)))).toMatch(/world-names-and-icons\.sql first/);
   });
 });
+
+describe("story years, suggested pre-reads and private account names", () => {
+  let db: PGlite;
+  let admin: { id: string };
+  let fan: { id: string };
+  let other: { id: string };
+  const ids: Record<string, string> = {};
+
+  beforeAll(async () => {
+    db = await freshDatabase();
+    admin = await createUser(db, "author@example.com", { admin: true });
+    fan = await createUser(db, "fan@example.com");
+    other = await createUser(db, "other@example.com");
+    await db.query("update public.profiles set display_name = 'Fan' where id = $1", [fan.id]);
+    for (const [slug, status] of [["one", "published"], ["two", "published"], ["draft", "draft"]]) {
+      const { rows } = await db.query<{ id: string }>(
+        `insert into public.stories (storyline_id, slug, title, status)
+         select id, $1, $1, $2 from public.storylines limit 1 returning id`,
+        [slug, status],
+      );
+      ids[slug] = rows[0].id;
+    }
+    for (const preread of ["one", "draft"]) {
+      await as(db, admin, "insert into public.story_prereads (story_id, preread_id) values ($1, $2)", [ids.two, ids[preread]]);
+    }
+  });
+
+  it("the paste-in file is up to date, and runs twice on the live site's database", async () => {
+    const lf = (s: string) => s.replace(/\r\n/g, "\n");
+    expect(lf(readFileSync(BUNDLES.storyDetails.file, "utf8"))).toBe(lf(combinedSql(BUNDLES.storyDetails)));
+    const live = await freshDatabase({ upTo: "20261210" });
+    await live.exec(combinedSql(BUNDLES.storyDetails));
+    await live.exec(combinedSql(BUNDLES.storyDetails));
+  });
+
+  it("stores a year with decimals, set by the admin only", async () => {
+    await as(db, admin, "update public.stories set year = 12.5 where id = $1", [ids.one]);
+    await as(db, fan, "update public.stories set year = 99 where id = $1", [ids.one]);
+    const rows = await as<{ year: string }>(db, null, "select year::float8::text as year from public.stories where id = $1", [ids.one]);
+    expect(rows).toEqual([{ year: "12.5" }]);
+  });
+
+  it("shows readers pre-reads that are published, and the admin all of them", async () => {
+    const seen = async (who: { id: string } | null) =>
+      (await as<{ preread_id: string }>(db, who, "select preread_id from public.story_prereads")).map((r) => r.preread_id).sort();
+    expect(await seen(null)).toEqual([ids.one]);
+    expect(await seen(fan)).toEqual([ids.one]);
+    expect(await seen(admin)).toEqual([ids.one, ids.draft].sort());
+  });
+
+  it("only lets the admin change pre-reads, and never a story before itself", async () => {
+    const insert = "insert into public.story_prereads (story_id, preread_id) values ($1, $2)";
+    expect(await fails(as(db, fan, insert, [ids.one, ids.two]))).toMatch(/row-level security/);
+    expect(await fails(as(db, null, insert, [ids.one, ids.two]))).toMatch(/permission denied/);
+    expect(await fails(as(db, admin, insert, [ids.one, ids.one]))).toMatch(/check constraint/);
+    expect(await as(db, fan, "delete from public.story_prereads returning story_id")).toEqual([]);
+  });
+
+  it("gives an account's name only to its owner and the admin", async () => {
+    const ask = (who: { id: string } | null) =>
+      as<{ display_name: string }>(db, who, "select display_name from public.get_public_profiles($1)", [[fan.id]]);
+    expect(await ask(fan)).toEqual([{ display_name: "Fan" }]);
+    expect(await ask(admin)).toEqual([{ display_name: "Fan" }]);
+    expect(await ask(other)).toEqual([]);
+    expect(await fails(ask(null))).toMatch(/permission denied/);
+  });
+});

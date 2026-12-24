@@ -6,7 +6,8 @@ import { Page } from "@/components/site/page";
 import { SetupNeeded } from "@/components/site/setup-needed";
 import { lockedMessage } from "@/lib/access";
 import { loadOrNull } from "@/lib/data/errors";
-import { getLibrary, getStoryBySlug, getStoryText } from "@/lib/data/library";
+import { getLibrary, getPrereads, getStoryBySlug, getStoryText } from "@/lib/data/library";
+import { getCardStatuses } from "@/lib/reading/cards";
 import { getStoryProgress } from "@/lib/reading/progress";
 import { readerState } from "@/lib/reading/reader-state";
 import { prepareStoryText } from "@/lib/reading/story-text";
@@ -43,6 +44,16 @@ async function Story({
   // row-level security would return nothing for a locked story.
   const html = story.canRead ? await getStoryText(story.id) : null;
 
+  // Suggested pre-reads, with a check for the ones this reader has finished.
+  const suggested = await getPrereads(story.id);
+  const statuses = suggested.length > 0 ? await getCardStatuses(suggested.map((s) => s.id)) : null;
+  const prereads = suggested.map(({ id, slug, title }) => ({
+    id,
+    slug,
+    title,
+    read: statuses ? !!statuses.get(id)?.finished : null,
+  }));
+
   // Bookmarks and progress, for signed-in readers only. Null (features
   // hidden) for visitors, or if the story_progress table isn't set up yet.
   let reading = null;
@@ -68,6 +79,7 @@ async function Story({
       signedIn={viewer.signedIn}
       previous={previous}
       next={next}
+      prereads={prereads}
       reading={reading}
     />
   );

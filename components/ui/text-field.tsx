@@ -3,7 +3,7 @@ import { cn } from "@/lib/cn";
 
 // Material 3 outlined text field (label shown above the box, which stays
 // readable and works without JavaScript). Use `multiline` for a textarea.
-const boxClasses =
+export const boxClasses =
   "w-full rounded-xs border border-outline bg-transparent px-4 py-3 type-body-large text-on-surface placeholder:text-on-surface-variant " +
   "hover:border-on-surface focus:border-primary focus:outline-2 focus:outline-offset-0 focus:outline-primary " +
   "disabled:border-on-surface/12 disabled:text-on-surface/38 aria-invalid:border-error aria-invalid:focus:outline-error";

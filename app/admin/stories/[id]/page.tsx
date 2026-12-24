@@ -15,8 +15,9 @@ import { Checkbox, Select, TextField } from "@/components/ui/text-field";
 import { pageCountLabel } from "@/lib/config";
 import { getStoryForEdit } from "@/lib/data/admin";
 import { loadOrNull } from "@/lib/data/errors";
-import { getLibrary } from "@/lib/data/library";
+import { getLibrary, getPrereadIds } from "@/lib/data/library";
 import { deleteStoryAndReturn, publishStory, saveStory, unpublishStory } from "../actions";
+import { StoryDetailsFields } from "../story-details-fields";
 import { StorylineOptions } from "../storyline-options";
 
 export const metadata = { title: "Edit story" };
@@ -29,6 +30,7 @@ async function Editor({ params, searchParams }: PageProps<"/admin/stories/[id]">
   const found = await getStoryForEdit(id);
   if (!found) notFound();
   const { story, content } = found;
+  const prereads = await getPrereadIds(story.id);
   const published = story.status === "published";
 
   return (
@@ -76,6 +78,7 @@ async function Editor({ params, searchParams }: PageProps<"/admin/stories/[id]">
             supportingText="Lowercase letters, numbers and dashes. Changing it breaks old links."
             required
           />
+          <StoryDetailsFields library={library} story={story} prereads={prereads} />
           <StoryEditor name="content" initialHtml={content} />
         </ActionForm>
 

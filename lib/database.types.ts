@@ -90,6 +90,7 @@ export type Database = {
           status: StoryStatus;
           access_level: string;
           published_at: string | null;
+          year: number | null;
           created_at: string;
           updated_at: string;
         },
@@ -97,6 +98,14 @@ export type Database = {
         [
           Rel<"stories_storyline_id_fkey", "storyline_id", "storylines">,
           Rel<"stories_access_level_fkey", "access_level", "access_levels", "key">,
+        ]
+      >;
+      story_prereads: Table<
+        { story_id: string; preread_id: string; position: number },
+        "story_id" | "preread_id",
+        [
+          Rel<"story_prereads_story_id_fkey", "story_id", "stories">,
+          Rel<"story_prereads_preread_id_fkey", "preread_id", "stories">,
         ]
       >;
       story_bodies: Table<

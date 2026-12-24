@@ -32,7 +32,7 @@ export async function signUp(_prev: FormState, formData: FormData): Promise<Form
   const displayName = field(formData, "display_name");
 
   if (!email || !password) return { error: "Please enter an email and a password." };
-  if (displayName.length > 50) return { error: "Display name must be 50 characters or fewer." };
+  if (displayName.length > 50) return { error: "Account name must be 50 characters or fewer." };
 
   const supabase = await createClient();
   const { error } = await supabase.auth.signUp({

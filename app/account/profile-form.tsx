@@ -15,7 +15,7 @@ export function ProfileForm({ profile }: { profile: Profile }) {
     <form action={formAction} className="flex flex-col gap-5">
       <TextField
         name="display_name"
-        label="Display name (shown publicly)"
+        label="Account name (only visible to you and the author)"
         defaultValue={profile.display_name ?? ""}
         maxLength={50}
         autoComplete="nickname"

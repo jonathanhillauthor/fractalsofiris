@@ -14,6 +14,11 @@ export function pageCountLabel(wordCount: number) {
   return `about ${pages} ${pages === 1 ? "page" : "pages"}`;
 }
 
+/** "Year 12" / "Year 12.5": when a story takes place, on the Fractals Map's calendar. */
+export function storyYearLabel(year: number) {
+  return `Year ${year}`;
+}
+
 /** Counts the words in story text (HTML tags are ignored). */
 export function countWords(html: string) {
   const text = html
