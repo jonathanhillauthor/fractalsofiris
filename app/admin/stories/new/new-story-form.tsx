@@ -9,7 +9,7 @@ import { createStory } from "../actions";
 
 // Step 1 of a new story: where it goes, its title and summary, and its text
 // (pasted, imported from a file, or added later in the editor).
-export function NewStoryForm({ storylineSelect }: { storylineSelect: ReactNode }) {
+export function NewStoryForm({ storylineSelect, details }: { storylineSelect: ReactNode; details: ReactNode }) {
   const [state, action, pending] = useActionState(createStory, {});
   const [source, setSource] = useState<"paste" | "file" | "later">("paste");
   const tab = (value: typeof source, label: string) => (
@@ -31,6 +31,7 @@ export function NewStoryForm({ storylineSelect }: { storylineSelect: ReactNode }
       {storylineSelect}
       <TextField name="title" label="Title" maxLength={200} required />
       <TextField name="summary" label="Brief summary (shown on the story card)" multiline rows={3} maxLength={600} />
+      {details}
 
       <fieldset className="flex flex-col gap-3">
         <legend className="mb-2 type-title-medium">Story text</legend>

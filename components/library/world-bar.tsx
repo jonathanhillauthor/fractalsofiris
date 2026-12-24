@@ -2,6 +2,8 @@ import Link from "next/link";
 import type { CSSProperties } from "react";
 import { WorldSymbol } from "@/components/world/WorldSymbol";
 import { cn } from "@/lib/cn";
+import { worldDescription } from "@/lib/worlds/description";
+import { WorldPreview } from "./world-preview";
 
 export type WorldBarItem = {
   id: string;
@@ -9,13 +11,16 @@ export type WorldBarItem = {
   name: string;
   color: string;
   symbol: string;
-  clickable: boolean;
+  description?: string | null;
   hasPublished: boolean;
+  /** Unpublished stories the viewer can see (always 0 for readers). */
+  draftCount?: number;
 };
 
 // The row of all 12 worlds along the top of the library. Worlds with
-// published stories come first (otherwise in their usual order); worlds
-// without are dimmed and can't be clicked ("coming soon").
+// published stories come first (otherwise in their usual order) and open their
+// page; worlds without are a little dimmed and open a pop-up with their
+// description instead.
 // On narrow screens the row scrolls sideways.
 export function WorldBar({ worlds, currentSlug }: { worlds: WorldBarItem[]; currentSlug?: string }) {
   return (
@@ -38,7 +43,7 @@ export function WorldBar({ worlds, currentSlug }: { worlds: WorldBarItem[]; curr
             "flex h-14 items-center gap-2 rounded-full border py-1 pr-4 pl-2.5 transition-colors";
           return (
             <li key={world.id} style={{ "--world": world.color } as CSSProperties} className="shrink-0">
-              {world.clickable ? (
+              {world.hasPublished ? (
                 <Link
                   href={`/library/${world.slug}`}
                   aria-current={current ? "page" : undefined}
@@ -48,18 +53,27 @@ export function WorldBar({ worlds, currentSlug }: { worlds: WorldBarItem[]; curr
                     current
                       ? "border-world-ink bg-secondary-container text-on-secondary-container"
                       : "border-outline-variant bg-surface text-on-surface",
-                    !world.hasPublished && "opacity-70",
                   )}
                 >
                   {inner}
                 </Link>
               ) : (
-                <span
-                  aria-disabled="true"
-                  className={cn(base, "cursor-not-allowed border-outline-variant/60 text-on-surface/60 opacity-55 grayscale-[60%]")}
+                <WorldPreview
+                  slug={world.slug}
+                  name={world.name}
+                  description={worldDescription(world)}
+                  symbol={<WorldSymbol symbol={world.symbol} height={112} name={world.name} decorative color={world.color} />}
+                  adminHref={world.draftCount ? `/library/${world.slug}` : undefined}
+                  className={cn(
+                    "state-layer cursor-pointer text-left",
+                    base,
+                    current
+                      ? "border-world-ink bg-secondary-container text-on-secondary-container"
+                      : "border-outline-variant bg-surface text-on-surface opacity-75",
+                  )}
                 >
                   {inner}
-                </span>
+                </WorldPreview>
               )}
             </li>
           );

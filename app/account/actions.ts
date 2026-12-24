@@ -11,7 +11,7 @@ export async function updateProfile(_prev: FormState, formData: FormData): Promi
   const bio = String(formData.get("bio") ?? "").trim();
   const newsletter = formData.get("newsletter_opt_in") === "on";
 
-  if (displayName.length > 50) return { error: "Display name must be 50 characters or fewer." };
+  if (displayName.length > 50) return { error: "Account name must be 50 characters or fewer." };
   if (bio.length > 280) return { error: "Bio must be 280 characters or fewer." };
 
   const supabase = await createClient();

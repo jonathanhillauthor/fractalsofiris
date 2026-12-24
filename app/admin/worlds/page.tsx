@@ -52,10 +52,11 @@ async function WorldList() {
               <TextField
                 id={`description-${world.id}`}
                 name="description"
-                label="Short description (optional)"
+                label="Description (optional)"
+                supportingText="Shown when someone opens this world. Up to 500 characters."
                 defaultValue={world.description ?? ""}
                 multiline
-                rows={2}
+                rows={4}
                 maxLength={500}
               />
             </ActionForm>

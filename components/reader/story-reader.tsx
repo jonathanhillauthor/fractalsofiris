@@ -1,11 +1,12 @@
-import { ArrowLeft, ArrowRight, BookOpen, Lock } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpen, CalendarDays, Lock } from "lucide-react";
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { Breadcrumbs } from "@/components/library/breadcrumbs";
+import { PrereadList, type Preread } from "@/components/library/preread-list";
 import { Notice } from "@/components/site/page";
 import { LinkButton } from "@/components/ui/button";
 import { WorldFrame } from "@/components/world/WorldFrame";
-import { pageCountLabel } from "@/lib/config";
+import { pageCountLabel, storyYearLabel } from "@/lib/config";
 import type { ReaderState } from "@/lib/reading/reader-state";
 import { prepareStoryText } from "@/lib/reading/story-text";
 import { SaveStoryButton } from "@/components/reading/save-story-button";
@@ -21,6 +22,7 @@ export type StoryReaderProps = {
     summary: string;
     word_count: number;
     status: "draft" | "published";
+    year?: number | null;
     world: { slug: string; name: string; color: string; symbol: string };
     storyline: { slug: string; title: string };
   };
@@ -30,6 +32,8 @@ export type StoryReaderProps = {
   signedIn: boolean;
   previous?: StoryLink;
   next?: StoryLink;
+  /** Stories the author suggests reading first. */
+  prereads?: Preread[];
   /** Admin preview: no navigation links, a banner instead. */
   preview?: boolean;
   /** The signed-in reader's bookmarks and progress; omitted for visitors and previews. */
@@ -39,7 +43,7 @@ export type StoryReaderProps = {
 // The reading view: world-framed header (title, summary, page count), then the
 // text in the reading font. When the story is locked, the text is never
 // fetched and a sign-in message is shown instead.
-export function StoryReader({ story, html, lockedMessage, signedIn, previous, next, preview, reading }: StoryReaderProps) {
+export function StoryReader({ story, html, lockedMessage, signedIn, previous, next, prereads = [], preview, reading }: StoryReaderProps) {
   const { world, storyline } = story;
   // Sanitised again here (it was cleaned on save too), so only safe
   // formatting tags can ever reach the page. Each block gets a number
@@ -84,10 +88,19 @@ export function StoryReader({ story, html, lockedMessage, signedIn, previous, ne
         {story.summary && (
           <p className="mx-auto mt-4 max-w-prose type-body-large text-on-surface-variant">{story.summary}</p>
         )}
-        <p className="mt-4 inline-flex items-center gap-1.5 type-label-large text-on-surface-variant">
-          <BookOpen size={16} aria-hidden="true" />
-          {pageCountLabel(story.word_count)}
+        <p className="mt-4 flex flex-wrap justify-center gap-x-4 gap-y-1 type-label-large text-on-surface-variant">
+          <span className="inline-flex items-center gap-1.5">
+            <BookOpen size={16} aria-hidden="true" />
+            {pageCountLabel(story.word_count)}
+          </span>
+          {typeof story.year === "number" && (
+            <span className="inline-flex items-center gap-1.5">
+              <CalendarDays size={16} aria-hidden="true" />
+              {storyYearLabel(story.year)}
+            </span>
+          )}
         </p>
+        <PrereadList prereads={prereads} />
       </WorldFrame>
 
       {text ? (

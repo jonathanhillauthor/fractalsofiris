@@ -1,9 +1,9 @@
-import { Bookmark, BookOpen, CircleCheckBig, Lock } from "lucide-react";
+import { Bookmark, BookOpen, CalendarDays, CircleCheckBig, Lock } from "lucide-react";
 import Link from "next/link";
 import { SaveStoryButton } from "@/components/reading/save-story-button";
 import { WorldFrame } from "@/components/world/WorldFrame";
 import { cn } from "@/lib/cn";
-import { pageCountLabel } from "@/lib/config";
+import { pageCountLabel, storyYearLabel } from "@/lib/config";
 import { progressLabel } from "@/lib/reading/position";
 import { statusLabel, type CardStatus } from "@/lib/reading/status";
 
@@ -14,6 +14,8 @@ export type StoryCardProps = {
   summary: string;
   word_count: number;
   status: "draft" | "published";
+  /** The year it takes place; not shown when empty. */
+  year?: number | null;
   canRead: boolean;
   lockedMessage?: string;
   world: { name: string; color: string; symbol: string };
@@ -42,6 +44,7 @@ export function StoryCard({
   summary,
   word_count,
   status,
+  year,
   canRead,
   lockedMessage,
   world,
@@ -84,6 +87,12 @@ export function StoryCard({
           <BookOpen size={16} aria-hidden="true" />
           {pageCountLabel(word_count)}
         </span>
+        {typeof year === "number" && (
+          <span className="inline-flex items-center gap-1.5">
+            <CalendarDays size={16} aria-hidden="true" />
+            {storyYearLabel(year)}
+          </span>
+        )}
         {locked && (
           <span className="inline-flex items-center gap-1.5">
             <Lock size={16} aria-hidden="true" />

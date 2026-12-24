@@ -8,7 +8,7 @@ import { SetupNeeded } from "@/components/site/setup-needed";
 import { LinkButton } from "@/components/ui/button";
 import { getStoryForEdit } from "@/lib/data/admin";
 import { loadOrNull } from "@/lib/data/errors";
-import { getLibrary } from "@/lib/data/library";
+import { getLibrary, getPrereads } from "@/lib/data/library";
 
 export const metadata = { title: "Preview" };
 
@@ -23,6 +23,9 @@ async function Preview({ params }: { params: PageProps<"/admin/stories/[id]/prev
   const card = story && library.toCard(story);
   if (!card) notFound();
 
+  // As a reader sees them: published ones only, none read yet.
+  const prereads = (await getPrereads(id)).map(({ id, slug, title }) => ({ id, slug, title, read: false }));
+
   return (
     <>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
@@ -31,7 +34,7 @@ async function Preview({ params }: { params: PageProps<"/admin/stories/[id]/prev
         </LinkButton>
         <Notice className="flex-1">Preview: this is how the story looks to a reader who can open it. Unsaved changes aren&apos;t shown.</Notice>
       </div>
-      <StoryReader story={{ ...card, status: "published" }} html={found.content} signedIn preview />
+      <StoryReader story={{ ...card, status: "published" }} html={found.content} signedIn preview prereads={prereads} />
     </>
   );
 }

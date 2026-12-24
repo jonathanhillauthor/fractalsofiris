@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import type { FormState } from "@/app/auth/actions";
 import { Notice } from "@/components/site/page";
 import { Button } from "@/components/ui/button";
+import { PasswordField } from "@/components/ui/password-field";
 import { TextField } from "@/components/ui/text-field";
 
 type Field = {
@@ -35,19 +36,10 @@ export function AuthForm({
 
   return (
     <form action={formAction} className="flex flex-col gap-4">
-      {fields.map((f) => (
-        <TextField
-          key={f.name}
-          id={`${idPrefix}-${f.name}`}
-          name={f.name}
-          label={f.label}
-          type={f.type ?? "text"}
-          autoComplete={f.autoComplete}
-          required={f.required ?? true}
-          minLength={f.minLength}
-          maxLength={f.maxLength}
-        />
-      ))}
+      {fields.map(({ type = "text", required = true, name, ...f }) => {
+        const props = { ...f, name, required, id: `${idPrefix}-${name}` };
+        return type === "password" ? <PasswordField key={name} {...props} /> : <TextField key={name} type={type} {...props} />;
+      })}
       <Button type="submit" disabled={pending} className="self-start">
         {pending ? pendingLabel : submitLabel}
       </Button>

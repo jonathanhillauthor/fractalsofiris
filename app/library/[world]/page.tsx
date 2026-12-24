@@ -12,6 +12,7 @@ import { TextLink } from "@/components/site/text-link";
 import { WorldSymbol } from "@/components/world/WorldSymbol";
 import { loadOrNull } from "@/lib/data/errors";
 import { getLibrary } from "@/lib/data/library";
+import { worldDescription } from "@/lib/worlds/description";
 
 export async function generateMetadata({ params }: PageProps<"/library/[world]">) {
   const { world: slug } = await params;
@@ -39,15 +40,15 @@ async function WorldView({ params }: { params: PageProps<"/library/[world]">["pa
         <WorldSymbol symbol={world.symbol} height={96} name={world.name} decorative color={world.color} />
         <div>
           <h2 className="type-headline-large">{world.name}</h2>
-          {world.description && <p className="mt-1 type-body-large text-on-surface-variant">{world.description}</p>}
+          <p className="mt-1 type-body-large whitespace-pre-line text-on-surface-variant">{worldDescription(world)}</p>
           <p className="mt-1 type-body-medium">
             <TextLink href={`/worlds/${world.slug}`}>About {world.name}</TextLink>
           </p>
         </div>
       </div>
       {lines.length === 0 ? (
-        <EmptyState icon={<Sparkles size={32} />} title="Coming soon">
-          Stories from {world.name} haven&apos;t been published yet. Check back soon.
+        <EmptyState icon={<Sparkles size={32} />} title="There are no stories here yet">
+          Check back soon for the first story from {world.name}.
         </EmptyState>
       ) : (
         <ul className="grid gap-6 md:grid-cols-2">

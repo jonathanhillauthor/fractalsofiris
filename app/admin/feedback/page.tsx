@@ -7,21 +7,21 @@ import { LoadingCards } from "@/components/site/loading";
 import { SetupNeeded } from "@/components/site/setup-needed";
 import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/cn";
-import type { Tables } from "@/lib/database.types";
 import { loadOrNull } from "@/lib/data/errors";
-import { getFeedback } from "@/lib/data/feedback";
+import { getFeedback, type FeedbackWithName } from "@/lib/data/feedback";
 import { formatDateTime } from "@/lib/format";
 import { deleteFeedback, setFeedbackStatus } from "./actions";
 
 export const metadata = { title: "Feedback" };
 
-function FeedbackItem({ item }: { item: Tables<"feedback"> }) {
+function FeedbackItem({ item }: { item: FeedbackWithName }) {
   const isNew = item.status === "new";
   return (
     <Card variant={isNew ? "elevated" : "outlined"} className="flex flex-col gap-3 p-5">
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 type-label-large text-on-surface-variant">
         {isNew && <span className="rounded-xs bg-primary px-2 py-0.5 text-on-primary">New</span>}
         <span>{formatDateTime(item.created_at)}</span>
+        {item.accountName && <span className="text-on-surface">{item.accountName}</span>}
         <span>
           {item.email ? (
             <a href={`mailto:${item.email}`} className="text-primary underline underline-offset-2">
@@ -59,7 +59,7 @@ function FeedbackItem({ item }: { item: Tables<"feedback"> }) {
   );
 }
 
-function List({ items }: { items: Tables<"feedback">[] }) {
+function List({ items }: { items: FeedbackWithName[] }) {
   return (
     <ul className="flex flex-col gap-3">
       {items.map((item) => (
