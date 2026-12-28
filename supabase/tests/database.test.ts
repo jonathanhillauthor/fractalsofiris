@@ -591,3 +591,61 @@ describe("story years, suggested pre-reads and private account names", () => {
     expect(await fails(ask(null))).toMatch(/permission denied/);
   });
 });
+
+describe("story places (the sky viewer's dots)", () => {
+  const ADD = "insert into public.story_places (world, name, lat, lon) values ($1, $2, $3, $4) returning id, user_id";
+  let db: PGlite;
+  let author: { id: string };
+  let secondAuthor: { id: string };
+  let fan: { id: string };
+
+  beforeAll(async () => {
+    db = await freshDatabase();
+    author = await createUser(db, "author@example.com", { admin: true });
+    secondAuthor = await createUser(db, "second@example.com", { admin: true });
+    fan = await createUser(db, "fan@example.com");
+  });
+
+  it("the author can add, read, change and delete places", async () => {
+    const [added] = await as<{ id: string; user_id: string }>(db, author, ADD, [3, "Harbour", 12.345, 359.9]);
+    expect(added.user_id).toBe(author.id);
+    await as(db, author, "update public.story_places set name = $1, lat = -5 where id = $2", ["Old harbour", added.id]);
+    expect(await as(db, author, "select world, name, lat, lon from public.story_places")).toEqual([
+      { world: 3, name: "Old harbour", lat: -5, lon: 359.9 },
+    ]);
+    await as(db, author, "delete from public.story_places where id = $1", [added.id]);
+    expect(await as(db, author, "select id from public.story_places")).toEqual([]);
+  });
+
+  it("nobody else can see, change or add them", async () => {
+    const [place] = await as<{ id: string }>(db, author, ADD, [3, "Secret", 0, 0]);
+    expect(await fails(as(db, null, "select * from public.story_places"))).toMatch(/permission denied/);
+    expect(await fails(as(db, null, ADD, [3, "x", 0, 0]))).toMatch(/permission denied/);
+    expect(await fails(as(db, fan, ADD, [3, "x", 0, 0]))).toMatch(/row-level security/);
+    for (const other of [fan, secondAuthor]) {
+      expect(await as(db, other, "select * from public.story_places")).toEqual([]);
+      await as(db, other, "update public.story_places set name = 'taken' where id = $1", [place.id]);
+      await as(db, other, "delete from public.story_places where id = $1", [place.id]);
+    }
+    expect(await as(db, author, "select name from public.story_places")).toEqual([{ name: "Secret" }]);
+  });
+
+  it("the owner can't be chosen, and impossible places are refused", async () => {
+    expect(
+      await fails(as(db, author, "insert into public.story_places (user_id, world, name, lat, lon) values ($1, 3, 'x', 0, 0)", [fan.id])),
+    ).toMatch(/permission denied/);
+    for (const bad of [[13, "x", 0, 0], [0, "x", 0, 0], [3, "  ", 0, 0], [3, "x", 91, 0], [3, "x", 0, 360], [3, "x".repeat(81), 0, 0]]) {
+      expect(await fails(as(db, author, ADD, bad))).toMatch(/check constraint/);
+    }
+  });
+
+  it("the paste-in file is up to date, runs twice, and needs the whole-site file", async () => {
+    const lf = (s: string) => s.replace(/\r\n/g, "\n");
+    expect(lf(readFileSync(BUNDLES.storyPlaces.file, "utf8"))).toBe(lf(combinedSql(BUNDLES.storyPlaces)));
+    const live = await freshDatabase({ upTo: "20261224999999" });
+    await live.exec(combinedSql(BUNDLES.storyPlaces));
+    await live.exec(combinedSql(BUNDLES.storyPlaces));
+    const old = await freshDatabase({ upTo: FAN_ACCOUNTS });
+    expect(await fails(old.exec(combinedSql(BUNDLES.storyPlaces)))).toMatch(/whole-site-v1-all\.sql first/);
+  });
+});
