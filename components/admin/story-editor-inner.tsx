@@ -51,6 +51,9 @@ export default function StoryEditorInner({ name, initialHtml }: { name: string; 
     ],
     content: initialHtml,
     editorProps: {
+      // Keep the typing cursor clear of the top bar and the toolbar stuck below it.
+      scrollThreshold: { top: 176, right: 0, bottom: 24, left: 0 },
+      scrollMargin: { top: 184, right: 5, bottom: 32, left: 5 },
       attributes: {
         class: "story-text min-h-[50vh] max-w-none px-4 py-4 sm:px-6 focus:outline-none",
         "aria-label": "Story text",
@@ -124,7 +127,9 @@ export default function StoryEditorInner({ name, initialHtml }: { name: string; 
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="overflow-hidden rounded-sm border border-outline bg-surface focus-within:border-primary focus-within:outline-2 focus-within:outline-primary">
+      {/* overflow-clip, not overflow-hidden: "hidden" would make this box the toolbar's
+          scroll area, so the toolbar would cover the first lines and not follow the page. */}
+      <div className="overflow-clip rounded-sm border border-outline bg-surface focus-within:border-primary focus-within:outline-2 focus-within:outline-primary">
         <div role="toolbar" aria-label="Formatting" className="sticky top-16 z-10 flex flex-wrap items-center gap-0.5 border-b border-outline-variant bg-surface-container px-2 py-1">
           {tool("Paragraph", <Pilcrow size={18} />, () => chain().setParagraph().run(), state?.paragraph)}
           {tool("Heading", <Heading2 size={18} />, () => chain().toggleHeading({ level: 2 }).run(), state?.h2)}
