@@ -59,3 +59,4 @@ Files are numbered in order: `NNNN-short-name.md` (e.g. `0009-payment-provider.m
 | 0031 | [The site creates story emails in Kit](0031-site-creates-kit-emails.md) | Accepted |
 | 0032 | [Story years, suggested pre-reads, and private account names](0032-story-years-prereads-private-names.md) | Accepted |
 | 0033 | [Pop-ups for worlds without stories, and full screen map on iPhones](0033-world-popups-and-phone-map.md) | Accepted |
+| 0034 | [Story places: the author's private dots from the sky viewer](0034-story-places.md) | Accepted |
