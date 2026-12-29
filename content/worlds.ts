@@ -8,7 +8,7 @@ export const WORLD_BLURBS: Record<string, string> = {
   voepoeph: "The closest planet to Iris, circling it on a perfect ring.",
   thoethue: "On the second ring out from Iris, which it shares with Ngruevm. The two travel in opposite directions.",
   ngruevm: "On the second ring out from Iris, which it shares with Thoethue, travelling the opposite way around.",
-  zeiilesh: "Swings on a long oval through the middle of the system, from near Voepoeph out to the great circle of Wrul and Tashade.",
+  zeiilesh: "Swings on an oval through the middle of the system, from the edge of Ngruevm's orbit out to the great circle of Wrul and Tashade.",
   wrul: "On the great circle in the middle of the system, which it shares with Tashade, travelling the opposite way around.",
   tashade: "On the great circle in the middle of the system, which it shares with Wrul, travelling the opposite way around.",
   chingiide: "Just beyond the great circle, its orbit reaching out toward Beshieth.",
